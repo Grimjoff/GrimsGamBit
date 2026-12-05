@@ -11,6 +11,10 @@ enum Piece{KNIGHT, ROOK, BISHOP, KING, QUEEN, PAWN};
 
 struct Board{
     Bitboard pieces[2][6]{};
+    Bitboard occupied[2]{};
+    Bitboard all{};
+    bool whoseTurn = WHITE;
+
 };
 
 void print_board(Board& board) {
@@ -23,6 +27,16 @@ void print_board(Board& board) {
 
     for(int sq = 0; sq < 64; sq++){
         if((allpieces >> sq) & 1){
+            std::cout << 1;
+        }
+        else{std::cout << 0;}
+        if(sq % 8 == 7){std::cout << std::endl;}
+    }
+}
+
+void print_bb(Bitboard board){
+    for(int sq = 0; sq < 64; sq++){
+        if((board >> sq) & 1){
             std::cout << 1;
         }
         else{std::cout << 0;}
@@ -51,15 +65,48 @@ void setup(Board& board, std::string_view pieces){
             }
 
             board.pieces[c][pt] |= (1ULL << sq);
+            board.occupied[c] |= (1ULL << sq);
+            board.all |= (1ULL << sq);
             sq++;
         }
     }
 }
 
+Bitboard move_rc(const Board& board, Bitboard pt){
+    Bitboard curr_moves = 0;
+    Bitboard all_moves = 0; 
+    while(pt){
+        int sq = __builtin_ctzll(pt);
+        int start_idx = sq - sq % 8; 
+        for(int i = start_idx; i < start_idx + 8; i++) {
+            if((board.all >> i) & 1){
+                if(i < sq){
+                    curr_moves = 0;
+                    curr_moves |= (1ULL << i);
+                }
+                else if (i > sq){
+                    curr_moves |= (1ULL << i);
+                    break;
+                }
+            }
 
+                else {
+                    curr_moves |= (1ULL << i);
+                }
+            } 
+    all_moves |= curr_moves;
+    pt &= pt - 1;
+    }
+    all_moves &= ~board.occupied[board.whoseTurn];
+    return all_moves;
+};
 
 int main(){
     Board board;
-    setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR");
-    print_board(board);
+    // setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
+    setup(board, "rn1qk2r/pp2bppp/2p1p3/3p1bB1/3Pn3/2N2NP1/PPP1PPBP/R2Q1RK1");
+    //print_board(board);
+    Bitboard poss_moves = move_rc(board, board.pieces[WHITE][ROOK]);
+    print_bb(poss_moves);
+
 };
