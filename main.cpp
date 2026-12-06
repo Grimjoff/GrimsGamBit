@@ -127,10 +127,11 @@ Bitboard move_dg(Board& board, Bitboard pt){
     Bitboard curr_moves = 0;
     Bitboard all_moves = 0;
     while(pt){
-        int sq = __builtin_ctzll(pt);
-        int col = sq % 8;
-        int row_start = sq - col; 
-        int top_l = (row_start / 8 < col) ? (col - row_start / 8) : (row_start - 8 * col);
+        int sq = __builtin_ctzll(pt); 
+        int col = sq % 8;             
+        int top_l = sq - 9*(col);       
+        int top_r = sq - 7*(col-1);
+
         for(int i = top_l; i < 63; i+=9) {
              if((board.all >> i) & 1){
                 if(i < sq){
@@ -145,22 +146,46 @@ Bitboard move_dg(Board& board, Bitboard pt){
                 else {
                     curr_moves |= (1ULL << i);
                 }
-        pt &= pt - 1;
+            if(i % 8 == 7){break;}    
+            }
+
+         all_moves |= curr_moves;
+
+         for(int i = top_r; i < 63; i+=7) {
+             if((board.all >> i) & 1){
+                if(i < sq){
+                    curr_moves = 0;
+                    curr_moves |= (1ULL << i);
+                }
+                else if (i > sq){
+                    curr_moves |= (1ULL << i);
+                    break;
+                }
+            }
+                else {
+                    curr_moves |= (1ULL << i);
+                }
+            if(i % 8 == 0){break;}    
+            }    
+
+        pt &= pt-1;
         all_moves |= curr_moves;     
-        if(i % 8 == 7){break;} 
-        }
     }
         all_moves &= ~board.occupied[board.whoseTurn];
         return all_moves;   
-};
-
+    };
 
 int main(){
     Board board;
     // setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
-    setup(board, "8/p4R1p/3kB3/1p1P4/1P3P2/8/P1R4P/6K1");
+    setup(board, "2q3k1/pp5p/5p2/3P2p1/1P6/6P1/P3QPBP/4R1K1");
     //print_board(board);
-    Bitboard poss_moves = move_dg(board, board.pieces[WHITE][BISHOP]);
-    print_bb(poss_moves);
+
+    // example queen
+
+    Bitboard poss_moves_bishop = move_dg(board, board.pieces[WHITE][QUEEN]);
+    Bitboard poss_moves_rook = move_rc(board, board.pieces[WHITE][QUEEN]);
+    Bitboard poss_moves_queen = poss_moves_bishop |= poss_moves_rook;
+    print_bb(poss_moves_queen);
 
 };
