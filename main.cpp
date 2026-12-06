@@ -123,12 +123,44 @@ Bitboard move_rc(const Board& board, Bitboard pt){
     return all_moves;
 };
 
+Bitboard move_dg(Board& board, Bitboard pt){
+    Bitboard curr_moves = 0;
+    Bitboard all_moves = 0;
+    while(pt){
+        int sq = __builtin_ctzll(pt);
+        int col = sq % 8;
+        int row_start = sq - col; 
+        int top_l = (row_start / 8 < col) ? (col - row_start / 8) : (row_start - 8 * col);
+        for(int i = top_l; i < 63; i+=9) {
+             if((board.all >> i) & 1){
+                if(i < sq){
+                    curr_moves = 0;
+                    curr_moves |= (1ULL << i);
+                }
+                else if (i > sq){
+                    curr_moves |= (1ULL << i);
+                    break;
+                }
+            }
+                else {
+                    curr_moves |= (1ULL << i);
+                }
+        pt &= pt - 1;
+        all_moves |= curr_moves;     
+        if(i % 8 == 7){break;} 
+        }
+    }
+        all_moves &= ~board.occupied[board.whoseTurn];
+        return all_moves;   
+};
+
+
 int main(){
     Board board;
     // setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
     setup(board, "8/p4R1p/3kB3/1p1P4/1P3P2/8/P1R4P/6K1");
     //print_board(board);
-    Bitboard poss_moves = move_rc(board, board.pieces[WHITE][ROOK]);
+    Bitboard poss_moves = move_dg(board, board.pieces[WHITE][BISHOP]);
     print_bb(poss_moves);
 
 };
