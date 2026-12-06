@@ -123,7 +123,7 @@ Bitboard move_rc(const Board& board, Bitboard pt){
     return all_moves;
 };
 
-Bitboard move_dg(Board& board, Bitboard pt){
+Bitboard move_dg(const Board& board, Bitboard pt){
     Bitboard curr_moves = 0;
     Bitboard all_moves = 0;
     while(pt){
@@ -205,14 +205,42 @@ Bitboard move_p(const Board& board, Bitboard pt){
     }
     all_moves &= ~board.occupied[board.whoseTurn];
     return all_moves;
+};
+
+Bitboard move_kn(const Board& board, Bitboard pt){
+    int moves[8] = {6,-6,10,-10,15,-15,17,-17};
+    int new_row[8] = {1,-1,1,-1,2,-2,2,-2};
+    Bitboard all_moves = 0;
+    while(pt){
+        int sq = __builtin_ctzll(pt);
+        for(int i = 0; i < 8; i++){
+            int move = moves[i];
+            if(sq+move > 63 || sq+move < 0){continue;}
+            if((sq+move) / 8 != (sq / 8) + new_row[i]){continue;}
+            all_moves |= (1ULL << (sq+move)); 
+        }
+        pt &= pt - 1;
+    }
+    all_moves &= ~board.occupied[board.whoseTurn];
+    return all_moves;
 }
 
-int main(){
-    Board board;
-    // setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
-    setup(board, "2q3k1/pp6/8/3P4/1P3ppp/6P1/P3QPBP/4R1K1");
-    
-    // Bishop Moves
+Bitboard move_k(const Board& board, Bitboard pt){
+    int moves[8] = {-7,-8,-9,-1,1,7,8,9};
+    int new_row[8] = {-1,-1,-1,0,0,1,1,1};
+    Bitboard all_moves = 0;
+    int sq = __builtin_ctzll(pt);
+    for(int i = 0; i < 8; i++){
+        int move = moves[i];
+        if(sq + move > 63 || sq + move < 0){continue;}
+        if((sq+move) / 8 != (sq / 8) + new_row[i]){continue;}
+        all_moves |= (1ULL << (sq+move));
+    }
+    all_moves &= ~board.occupied[board.whoseTurn];
+    return all_moves;
+};
+
+void showAllMoves(const Board& board){
     std::cout << "All possible Bishop moves in the position:" << std::endl;
     Bitboard poss_moves_bishop = move_dg(board, board.pieces[WHITE][QUEEN]);
     print_bb(poss_moves_bishop);
@@ -225,5 +253,17 @@ int main(){
     std::cout << "All possible Pawn moves in the position:" << std::endl;
     Bitboard poss_moves_pawn = move_p(board, board.pieces[WHITE][PAWN]);
     print_bb(poss_moves_pawn);
+    std::cout << "All possible Knight moves in the position" << std::endl;
+    Bitboard poss_moves_knight = move_kn(board, board.pieces[WHITE][KNIGHT]);
+    print_bb(poss_moves_knight);
+    std::cout << "All possible King moves in this position" << std::endl;
+    Bitboard poss_moves_king = move_k(board, board.pieces[WHITE][KING]);
+    print_bb(poss_moves_king);
 
+}
+int main(){
+    Board board;
+    // setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
+    setup(board, "2q3k1/pp6/8/3P4/1P2Nppp/6P1/P3QPBP/4R1K1");
+    showAllMoves(board);
 };
