@@ -78,6 +78,8 @@ Bitboard move_rc(const Board& board, Bitboard pt){
     while(pt){
         int sq = __builtin_ctzll(pt);
         int start_idx = sq - sq % 8; 
+
+        // check rows
         for(int i = start_idx; i < start_idx + 8; i++) {
             if((board.all >> i) & 1){
                 if(i < sq){
@@ -93,7 +95,27 @@ Bitboard move_rc(const Board& board, Bitboard pt){
                 else {
                     curr_moves |= (1ULL << i);
                 }
-            } 
+            }
+            all_moves |= curr_moves;
+            curr_moves = 0;
+        // check cols    
+        for(int j = sq % 8; j < 63; j+=8){
+            if((board.all >> j) & 1){
+                if(j < sq){
+                    curr_moves = 0;
+                    curr_moves |= (1ULL << j);
+                }
+                else if (j > sq){
+                    curr_moves |= (1ULL << j);
+                    break;
+                }
+            }
+
+                else {
+                    curr_moves |= (1ULL << j);
+                }
+            }
+
     all_moves |= curr_moves;
     pt &= pt - 1;
     }
@@ -104,7 +126,7 @@ Bitboard move_rc(const Board& board, Bitboard pt){
 int main(){
     Board board;
     // setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
-    setup(board, "rn1qk2r/pp2bppp/2p1p3/3p1bB1/3Pn3/2N2NP1/PPP1PPBP/R2Q1RK1");
+    setup(board, "8/p4R1p/3kB3/1p1P4/1P3P2/8/P1R4P/6K1");
     //print_board(board);
     Bitboard poss_moves = move_rc(board, board.pieces[WHITE][ROOK]);
     print_bb(poss_moves);
