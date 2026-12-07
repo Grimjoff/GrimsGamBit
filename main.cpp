@@ -2,6 +2,7 @@
 #include <cstdint>
 #include <cctype>
 #include <iostream>
+#include <vector>
 
 
 using Bitboard = uint64_t;
@@ -15,6 +16,18 @@ struct Board{
     Bitboard all{};
     bool whoseTurn = WHITE;
 
+};
+
+struct Move{
+    int from; 
+    int to;
+    char piece;
+};
+std::string convertbb(int sq){
+    char file = 'a' + sq % 8;
+    int rank = 8 - sq/8;
+
+    return std::string(1, file) + std::to_string(rank);
 };
 
 void print_board(Board& board) {
@@ -72,13 +85,13 @@ void setup(Board& board, std::string_view pieces){
     }
 }
 
-Bitboard move_rc(const Board& board, Bitboard pt){
+std::vector<Move> move_rc(const Board& board, Bitboard pt){
     Bitboard curr_moves = 0;
     Bitboard all_moves = 0; 
+    std::vector<Move> moves;
     while(pt){
         int sq = __builtin_ctzll(pt);
         int start_idx = sq - sq % 8; 
-
         // check rows
         for(int i = start_idx; i < start_idx + 8; i++) {
             if((board.all >> i) & 1){
@@ -118,21 +131,28 @@ Bitboard move_rc(const Board& board, Bitboard pt){
 
     all_moves |= curr_moves;
     pt &= pt - 1;
-    }
     all_moves &= ~board.occupied[board.whoseTurn];
-    return all_moves;
+    while(all_moves){
+            int to = __builtin_ctzll(all_moves);
+            moves.push_back({sq, to, 'r'});
+            all_moves &= all_moves -1;
+        } 
+    }
+    return moves;
 };
 
-Bitboard move_dg(const Board& board, Bitboard pt){
-    Bitboard curr_moves = 0;
+std::vector<Move> move_dg(const Board& board, Bitboard pt){
     Bitboard all_moves = 0;
+    std::vector<Move> moves;
     while(pt){
+        Bitboard curr_moves = 0;
         int sq = __builtin_ctzll(pt); 
-        int col = sq % 8;             
-        int top_l = sq - 9*(col);       
-        int top_r = sq - 7*(col-1);
+        int col = sq % 8;
+        int row = (sq - sq % 8) / 8;             
+        int top_l = sq - 9 * std::min(row, col);       
+        int top_r = sq - 7 * std::min(row, 7 - col);
 
-        for(int i = top_l; i < 63; i+=9) {
+        for(int i = top_l; i < 64; i+=9) {
              if((board.all >> i) & 1){
                 if(i < sq){
                     curr_moves = 0;
@@ -150,7 +170,7 @@ Bitboard move_dg(const Board& board, Bitboard pt){
             }
 
          all_moves |= curr_moves;
-
+         curr_moves = 0;
          for(int i = top_r; i < 63; i+=7) {
              if((board.all >> i) & 1){
                 if(i < sq){
@@ -167,23 +187,28 @@ Bitboard move_dg(const Board& board, Bitboard pt){
                 }
             if(i % 8 == 0){break;}    
             }    
-
+        
+        all_moves |= curr_moves;
         pt &= pt-1;
-        all_moves |= curr_moves;     
-    }
         all_moves &= ~board.occupied[board.whoseTurn];
-        return all_moves;   
+        while(all_moves){
+            int to = __builtin_ctzll(all_moves);
+            moves.push_back({sq, to, 'b'});
+            all_moves &= all_moves -1;
+        }  
+    }
+        return moves;   
     };
 
-Bitboard move_p(const Board& board, Bitboard pt){
+std::vector<Move> move_p(const Board& board, Bitboard pt){
     bool color = board.whoseTurn == WHITE;
     int startrow = color ? 6 : 1;
     int sign = color ? -1 : 1;
-
+    std::vector<Move> moves; 
     int diag_vals[2] = {sign*7, sign*9}; 
-    Bitboard curr_moves = 0;
     Bitboard all_moves = 0;
     while(pt){
+        Bitboard curr_moves = 0;
         int sq = __builtin_ctzll(pt);
         int row = (sq - sq%8)/8;
         int amt_reps = (row == startrow) ? 2 : 1;
@@ -202,68 +227,65 @@ Bitboard move_p(const Board& board, Bitboard pt){
         }
         pt &= pt - 1;
         all_moves |= curr_moves;
+        all_moves &= ~board.occupied[board.whoseTurn];while(all_moves){
+            int to = __builtin_ctzll(all_moves);
+            moves.push_back({sq, to, 'b'});
+            all_moves &= all_moves -1;
+        }  
     }
-    all_moves &= ~board.occupied[board.whoseTurn];
-    return all_moves;
+    return moves;
 };
 
-Bitboard move_kn(const Board& board, Bitboard pt){
-    int moves[8] = {6,-6,10,-10,15,-15,17,-17};
+std::vector<Move> move_kn(const Board& board, Bitboard pt){
+    int move_idx[8] = {6,-6,10,-10,15,-15,17,-17};
     int new_row[8] = {1,-1,1,-1,2,-2,2,-2};
-    Bitboard all_moves = 0;
+    std::vector<Move> moves;
     while(pt){
         int sq = __builtin_ctzll(pt);
         for(int i = 0; i < 8; i++){
-            int move = moves[i];
+            int move = move_idx[i];
             if(sq+move > 63 || sq+move < 0){continue;}
             if((sq+move) / 8 != (sq / 8) + new_row[i]){continue;}
-            all_moves |= (1ULL << (sq+move)); 
+            if((board.occupied[board.whoseTurn] << (sq+move)) & 1){continue;}
+            moves.push_back({sq, sq+move, 'n'}); 
         }
         pt &= pt - 1;
     }
-    all_moves &= ~board.occupied[board.whoseTurn];
-    return all_moves;
+    return moves;
 }
 
-Bitboard move_k(const Board& board, Bitboard pt){
-    int moves[8] = {-7,-8,-9,-1,1,7,8,9};
+std::vector<Move> move_k(const Board& board, Bitboard pt){
+    int moves_idx[8] = {-7,-8,-9,-1,1,7,8,9};
     int new_row[8] = {-1,-1,-1,0,0,1,1,1};
-    Bitboard all_moves = 0;
+    std::vector<Move> moves;
     int sq = __builtin_ctzll(pt);
     for(int i = 0; i < 8; i++){
-        int move = moves[i];
+        int move = moves_idx[i];
         if(sq + move > 63 || sq + move < 0){continue;}
         if((sq+move) / 8 != (sq / 8) + new_row[i]){continue;}
-        all_moves |= (1ULL << (sq+move));
+        if((board.occupied[board.whoseTurn] >> (sq+move)) & 1){continue;}
+        moves.push_back({sq, sq+move, 'k'}); 
     }
-    all_moves &= ~board.occupied[board.whoseTurn];
-    return all_moves;
+    return moves;
 };
 
-void showAllMoves(const Board& board){
-    std::cout << "All possible Bishop moves in the position:" << std::endl;
-    Bitboard poss_moves_bishop = move_dg(board, board.pieces[WHITE][QUEEN]);
-    print_bb(poss_moves_bishop);
-    std::cout << "All possible Rook moves in the position:" << std::endl;
-    Bitboard poss_moves_rook = move_rc(board, board.pieces[WHITE][QUEEN]);
-    print_bb(poss_moves_rook);
-    std::cout << "All possible Queen moves in the position:" << std::endl;
-    Bitboard poss_moves_queen = poss_moves_bishop |= poss_moves_rook;
-    print_bb(poss_moves_queen);
-    std::cout << "All possible Pawn moves in the position:" << std::endl;
-    Bitboard poss_moves_pawn = move_p(board, board.pieces[WHITE][PAWN]);
-    print_bb(poss_moves_pawn);
-    std::cout << "All possible Knight moves in the position" << std::endl;
-    Bitboard poss_moves_knight = move_kn(board, board.pieces[WHITE][KNIGHT]);
-    print_bb(poss_moves_knight);
-    std::cout << "All possible King moves in this position" << std::endl;
-    Bitboard poss_moves_king = move_k(board, board.pieces[WHITE][KING]);
-    print_bb(poss_moves_king);
-
+std::vector<Move> move_q(const Board& board, Bitboard pt){
+    std::vector dg_moves = move_dg(board, pt);
+    std::vector rc_moves = move_rc(board, pt);
+    dg_moves.insert(dg_moves.end(), rc_moves.begin(), rc_moves.end());
+    for (Move& m : dg_moves) {
+        m.piece = 'q';
+    }
+    return dg_moves;
+    
 }
 int main(){
     Board board;
     // setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
     setup(board, "2q3k1/pp6/8/3P4/1P2Nppp/6P1/P3QPBP/4R1K1");
-    showAllMoves(board);
+    //showAllMoves(board);
+    std::vector<Move> moves = move_q(board, board.pieces[WHITE][QUEEN]);
+    for (const Move& m : moves) {
+    std::cout << convertbb(m.from) << " -> " << convertbb(m.to) << " (" << m.piece << ")\n";
+}
 };
