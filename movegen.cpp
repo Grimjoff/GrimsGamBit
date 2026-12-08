@@ -6,6 +6,7 @@ std::vector<Move> move_rc(const Board& board, Bitboard pt){
     Bitboard all_moves = 0; 
     std::vector<Move> moves;
     while(pt){
+        curr_moves = 0;
         int sq = __builtin_ctzll(pt);
         int start_idx = sq - sq % 8; 
         // check rows
@@ -28,7 +29,7 @@ std::vector<Move> move_rc(const Board& board, Bitboard pt){
             all_moves |= curr_moves;
             curr_moves = 0;
         // check cols    
-        for(int j = sq % 8; j < 63; j+=8){
+        for(int j = sq % 8; j < 64; j+=8){
             if((board.all >> j) & 1){
                 if(j < sq){
                     curr_moves = 0;
@@ -162,7 +163,7 @@ std::vector<Move> move_kn(const Board& board, Bitboard pt){
             int move = move_idx[i];
             if(sq+move > 63 || sq+move < 0){continue;}
             if((sq+move) / 8 != (sq / 8) + new_row[i]){continue;}
-            if((board.occupied[board.whoseTurn] << (sq+move)) & 1){continue;}
+            if((board.occupied[board.whoseTurn] >> (sq+move)) & 1){continue;}
             moves.push_back({sq, sq+move, 'n'}); 
         }
         pt &= pt - 1;
@@ -194,4 +195,49 @@ std::vector<Move> move_q(const Board& board, Bitboard pt){
     }
     return dg_moves;
     
+}
+
+void make_move(Board& board, int from, int to, int pt){
+     for(int i = 0; i < 6; i++){
+        board.pieces[!board.whoseTurn][i] &= ~(1ULL << to);
+        }   
+     board.pieces[board.whoseTurn][pt] |= (1ULL << to);
+     board.pieces[board.whoseTurn][pt] &= ~(1ULL << from);
+     board.occupied[board.whoseTurn]   &= ~(1ULL << from);  
+     board.occupied[board.whoseTurn]   |=  (1ULL << to);    
+     board.occupied[!board.whoseTurn] &= ~(1ULL << to);
+     board.whoseTurn = !board.whoseTurn;
+     board.all = board.occupied[0] | board.occupied[1];
+}
+
+bool can_take_king(const Board& board){
+    using MoveGen = std::vector<Move>(*)(const Board&, Bitboard);
+    const MoveGen generators[6] = { move_kn, move_rc, move_dg, move_k, move_q, move_p };
+    int sq = __builtin_ctzll(board.pieces[!board.whoseTurn][KING]);
+    for(int i = 0; i < 6; i++){
+        std::vector<Move> moves = generators[i](board, board.pieces[board.whoseTurn][i]);
+        for(Move move : moves){
+            if(sq == move.to){return true;}
+        }
+    }
+    return false;
+};
+
+
+uint64_t get_perft_rec(Board& board, int depth, int curr_depth){
+    if(can_take_king(board)){return 0;}
+    if(curr_depth == depth){return 1;}
+    using MoveGen = std::vector<Move>(*)(const Board&, Bitboard);
+    const MoveGen generators[6] = { move_kn, move_rc, move_dg, move_k, move_q, move_p };
+    uint64_t  amount_moves = 0;
+    for(int i = 0; i < 6; i++){
+        std::vector<Move> moves = generators[i](board, board.pieces[board.whoseTurn][i]);
+        for(Move move : moves){
+            Board new_board = board; 
+            make_move(new_board, move.from, move.to, i);
+            amount_moves += get_perft_rec(new_board, depth, curr_depth+1);
+    }
+}
+    return amount_moves;
+
 }
