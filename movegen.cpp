@@ -241,3 +241,79 @@ uint64_t get_perft_rec(Board& board, int depth, int curr_depth){
     return amount_moves;
 
 }
+
+int get_total_piece_amount(Board& board){
+    int counter = 0;
+    Bitboard pt = board.all;
+    while(pt){
+        counter++;
+        pt &= pt - 1;
+            }
+    return counter; 
+}
+
+bool is_next_row(int a, int b){
+    if (b / 8 == a / 8 - 1 ) {return true;}
+    else{return false;}
+}
+float bonus_points(Board& board, Bitboard pt, Piece type){
+    float points = 0;
+    uint64_t bonus_sq;
+    Bitboard copy = pt;
+    switch(type){
+        case PAWN: {
+            bonus_sq = 258704670720;
+            while(pt){
+                int sq = __builtin_ctzll(pt);
+                points += ((bonus_sq >> sq) & 1) ? 0.2 : 0;
+                points += (is_next_row(sq, sq-9) && (copy >> (sq - 9) & 1)) ? 0.1 : 0;
+                points += (is_next_row(sq, sq-7) && copy >> (sq - 7) & 1) ? 0.1 : 0;
+                points += 1;
+                pt &= pt - 1;}
+            break;}
+
+        case KING:{
+            if(get_total_piece_amount(board) >= 20){
+                int sq = __builtin_ctzll(pt);
+                int row = (sq - sq % 8)/8;
+                if(row > 1 && row < 7){
+                   points -= 1; 
+                }
+                break;
+            }
+        }
+        case KNIGHT:{ 
+            points += 3; 
+            points += 0.05 * move_kn(board, pt).size();
+            break;
+        }
+        case BISHOP:{
+            points = 3.2; 
+            points = 0.05 * move_dg(board, pt).size();
+            break;
+        }
+        case ROOK:{
+            points = 4.5;
+            points = 0.2 * move_rc(board, pt).size();
+            break;
+        }
+        case QUEEN:{
+            points += 8;
+            points += 0.3 * move_q(board,pt).size();
+            break;
+        }
+        default: return 0;
+    }
+    return points;
+}
+
+float evaluate_pos(Board& board){
+    float white = 0;        
+    float black = 0;
+
+    for(int i = 0; i < 6; i++){
+        white += 1;
+        black += 2;
+    }
+    return white+black;
+}
