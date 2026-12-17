@@ -9,7 +9,6 @@ std::string convertbb(int sq){
 
 void print_board(Board& board) {
     Bitboard allpieces = 0;
-    // get white
     for( const auto& side : board.pieces){
         for(Bitboard bb : side)
         allpieces |= bb; // bit OR

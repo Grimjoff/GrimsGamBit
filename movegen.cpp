@@ -1,61 +1,18 @@
 #include "board.h"
 #include "movegen.h"
+#include "attacks.hpp"
 
-std::vector<Move> move_rc(const Board& board, Bitboard pt, Color us, bool eval){
-    Bitboard curr_moves = 0;
-    Bitboard all_moves = 0; 
-    std::vector<Move> moves;
+void move_rc(const Board& board, Bitboard pt, Color us, MoveList& list){
     while(pt){
-        curr_moves = 0;
         int sq = __builtin_ctzll(pt);
-        int start_idx = sq - sq % 8; 
-        // check rows
-        for(int i = start_idx; i < start_idx + 8; i++) {
-            if((board.all >> i) & 1){
-                if(i < sq){
-                    curr_moves = 0;
-                    curr_moves |= (1ULL << i);
-                }
-                else if (i > sq){
-                    curr_moves |= (1ULL << i);
-                    break;
-                }
-            }
-
-                else {
-                    curr_moves |= (1ULL << i);
-                }
-            }
-            all_moves |= curr_moves;
-            curr_moves = 0;
-        // check cols    
-        for(int j = sq % 8; j < 64; j+=8){
-            if((board.all >> j) & 1){
-                if(j < sq){
-                    curr_moves = 0;
-                    curr_moves |= (1ULL << j);
-                }
-                else if (j > sq){
-                    curr_moves |= (1ULL << j);
-                    break;
-                }
-            }
-
-                else {
-                    curr_moves |= (1ULL << j);
-                }
-            }
-
-    all_moves |= curr_moves;
-    pt &= pt - 1;
-    if(!eval){all_moves &= ~board.occupied[us];}
-    while(all_moves){
-            int to = __builtin_ctzll(all_moves);
-            moves.push_back({sq, to, 'r'});
-            all_moves &= all_moves -1;
-        } 
+        Bitboard curr_moves = get_rook_moves(sq, board.all_pieces) & ~board.occupied[!us];
+        while(curr_moves){
+            int target = __builtin_ctzll(curr_moves);
+            list.add({sq, target, 'r'});
+            curr_moves &= curr_moves -1;
+        }
+        pt &= pt -1;
     }
-    return moves;
 };
 
 std::vector<Move> move_dg(const Board& board, Bitboard pt, Color us, bool eval){
@@ -117,75 +74,53 @@ std::vector<Move> move_dg(const Board& board, Bitboard pt, Color us, bool eval){
         return moves;   
     };
 
-std::vector<Move> move_p(const Board& board, Bitboard pt, Color us, bool eval){
+void move_p(const Board& board, Bitboard pt, Color us, MoveList& list){
     bool color = us == WHITE;
     int startrow = color ? 6 : 1;
     int sign = color ? -1 : 1;
-    std::vector<Move> moves; 
-    int diag_vals[2] = {sign*7, sign*9}; 
-    Bitboard all_moves = 0;
     while(pt){
-        Bitboard curr_moves = 0;
         int sq = __builtin_ctzll(pt);
         int row = (sq - sq%8)/8;
         int amt_reps = (row == startrow) ? 2 : 1;
 
-        for(int i = amt_reps; i > 0; i--){
-            if((board.all >> (sq + i * sign * 8)) & 1) {
-                curr_moves = 0;
+        for(int i = 1; i < amt_reps; i++){
+            int target = sq + i * sign * 8;
+            if((board.all >> target) & 1) {
+                break;
             }
-            else{curr_moves |= (1ULL << (sq + i * sign * 8));}
+            else{list.add({sq, target, 'p'});}
         }
-        for(int j = 0; j < 2; j++){
-            if(sq / 8 != ((sq + diag_vals[j]) / 8)-sign){continue;}
-            if((board.all >> (sq + diag_vals[j])) & 1){
-                curr_moves |= (1ULL << (sq + diag_vals[j]));
-            }
+    
+        Bitboard curr_moves = PAWN_ATTACKS[color][sq] & board.occupied[!us];
+        while(curr_moves){
+            int target = __builtin_ctzll(curr_moves);
+            list.add({sq, target, 'p'});
+            curr_moves &= curr_moves -1;
         }
-        pt &= pt - 1;
-        all_moves |= curr_moves;
-        if(!eval){all_moves &= ~board.occupied[us];}
-        while(all_moves){
-            int to = __builtin_ctzll(all_moves);
-            moves.push_back({sq, to, 'b'});
-            all_moves &= all_moves -1;
-        }  
+
+        pt &= pt -1; 
     }
-    return moves;
 };
 
-std::vector<Move> move_kn(const Board& board, Bitboard pt, Color us, bool eval){
-    int move_idx[8] = {6,-6,10,-10,15,-15,17,-17};
-    int new_row[8] = {1,-1,1,-1,2,-2,2,-2};
-    std::vector<Move> moves;
-    while(pt){
-        int sq = __builtin_ctzll(pt);
-        for(int i = 0; i < 8; i++){
-            int move = move_idx[i];
-            if(sq+move > 63 || sq+move < 0){continue;}
-            if((sq+move) / 8 != (sq / 8) + new_row[i]){continue;}
-            if((!eval && (board.occupied[us] >> (sq+move)) & 1)){continue;}
-            moves.push_back({sq, sq+move, 'n'});
-        }
-        pt &= pt - 1;
+void move_kn(const Board& board, Bitboard pt, Color us, MoveList& list){
+    int sq = __builtin_ctzll(pt);
+    Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
+
+    while (curr_moves) {
+        int target = __builtin_ctzll(curr_moves);
+        list.add({sq, target, 'k'});
+        curr_moves &= curr_moves - 1;
     }
-    return moves;
 }
 
-std::vector<Move> move_k(const Board& board, Bitboard pt, Color us, bool eval){
-    int moves_idx[8] = {-7,-8,-9,-1,1,7,8,9};
-    int new_row[8] = {-1,-1,-1,0,0,1,1,1};
-    std::vector<Move> moves;
+void move_k(const Board& board, Bitboard pt, Color us, MoveList& list){
     int sq = __builtin_ctzll(pt);
-    for(int i = 0; i < 8; i++){
-        int move = moves_idx[i];
-        if(sq + move > 63 || sq + move < 0){continue;}
-        if((sq+move) / 8 != (sq / 8) + new_row[i]){continue;}
-        if((!eval && (board.occupied[us] >> (sq+move)) & 1)){continue;}
-
-        moves.push_back({sq, sq+move, 'k'});
+    Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
+    while(curr_moves){
+        int target = __builtin_ctzll(curr_moves);
+        list.add({sq, target, 'k'});
+        curr_moves &= curr_moves -1;
     }
-    return moves;
 };
 
 std::vector<Move> move_q(const Board& board, Bitboard pt, Color us, bool eval){

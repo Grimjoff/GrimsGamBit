@@ -3,7 +3,14 @@
 #include "board.h"
 #pragma once
 
+struct MoveList{
+    Move moves[256];
+    int count = 0;
 
+    inline void add(Move m){
+        moves[count++] = m;
+    }
+};
 std::vector<Move> move_rc(const Board& board, Bitboard pt, Color us, bool eval);
 std::vector<Move> move_dg(const Board& board, Bitboard pt, Color us, bool eval);
 std::vector<Move> move_k(const Board& board, Bitboard pt, Color us, bool eval);
