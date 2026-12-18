@@ -1,267 +1,246 @@
-#include "board.h"
 #include "movegen.h"
 #include "attacks.hpp"
+#include "board.h"
 
-void move_rc(const Board& board, Bitboard pt, Color us, MoveList& list){
-    while(pt){
-        int sq = __builtin_ctzll(pt);
-        Bitboard curr_moves = get_rook_moves(sq, board.all_pieces) & ~board.occupied[!us];
-        while(curr_moves){
-            int target = __builtin_ctzll(curr_moves);
-            list.add({sq, target, 'r'});
-            curr_moves &= curr_moves -1;
-        }
-        pt &= pt -1;
-    }
-};
-
-std::vector<Move> move_dg(const Board& board, Bitboard pt, Color us, bool eval){
-    Bitboard all_moves = 0;
-    std::vector<Move> moves;
-    while(pt){
-        Bitboard curr_moves = 0;
-        int sq = __builtin_ctzll(pt); 
-        int col = sq % 8;
-        int row = (sq - sq % 8) / 8;             
-        int top_l = sq - 9 * std::min(row, col);       
-        int top_r = sq - 7 * std::min(row, 7 - col);
-
-        for(int i = top_l; i < 64; i+=9) {
-             if((board.all >> i) & 1){
-                if(i < sq){
-                    curr_moves = 0;
-                    curr_moves |= (1ULL << i);
-                }
-                else if (i > sq){
-                    curr_moves |= (1ULL << i);
-                    break;
-                }
-            }
-                else {
-                    curr_moves |= (1ULL << i);
-                }
-            if(i % 8 == 7){break;}    
-            }
-
-         all_moves |= curr_moves;
-         curr_moves = 0;
-         for(int i = top_r; i < 63; i+=7) {
-             if((board.all >> i) & 1){
-                if(i < sq){
-                    curr_moves = 0;
-                    curr_moves |= (1ULL << i);
-                }
-                else if (i > sq){
-                    curr_moves |= (1ULL << i);
-                    break;
-                }
-            }
-                else {
-                    curr_moves |= (1ULL << i);
-                }
-            if(i % 8 == 0){break;}    
-            }    
-        
-        all_moves |= curr_moves;
-        pt &= pt-1;
-        if(!eval){all_moves &= ~board.occupied[us];}
-        while(all_moves){
-            int to = __builtin_ctzll(all_moves);
-            moves.push_back({sq, to, 'b'});
-            all_moves &= all_moves -1;
-        }  
-    }
-        return moves;   
-    };
-
-void move_p(const Board& board, Bitboard pt, Color us, MoveList& list){
-    bool color = us == WHITE;
-    int startrow = color ? 6 : 1;
-    int sign = color ? -1 : 1;
-    while(pt){
-        int sq = __builtin_ctzll(pt);
-        int row = (sq - sq%8)/8;
-        int amt_reps = (row == startrow) ? 2 : 1;
-
-        for(int i = 1; i < amt_reps; i++){
-            int target = sq + i * sign * 8;
-            if((board.all >> target) & 1) {
-                break;
-            }
-            else{list.add({sq, target, 'p'});}
-        }
-    
-        Bitboard curr_moves = PAWN_ATTACKS[color][sq] & board.occupied[!us];
-        while(curr_moves){
-            int target = __builtin_ctzll(curr_moves);
-            list.add({sq, target, 'p'});
-            curr_moves &= curr_moves -1;
-        }
-
-        pt &= pt -1; 
-    }
-};
-
-void move_kn(const Board& board, Bitboard pt, Color us, MoveList& list){
+void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list) {
+  while (pt) {
     int sq = __builtin_ctzll(pt);
-    Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
-
+    Bitboard curr_moves = get_rook_moves(sq, board.all) & ~board.occupied[!us];
     while (curr_moves) {
-        int target = __builtin_ctzll(curr_moves);
-        list.add({sq, target, 'k'});
-        curr_moves &= curr_moves - 1;
+      int target = __builtin_ctzll(curr_moves);
+      list.add({sq, target, 'r'});
+      curr_moves &= curr_moves - 1;
     }
-}
+    pt &= pt - 1;
+  }
+};
 
-void move_k(const Board& board, Bitboard pt, Color us, MoveList& list){
+void move_dg(const Board &board, Bitboard pt, Color us, MoveList &list) {
+  while (pt) {
     int sq = __builtin_ctzll(pt);
-    Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
-    while(curr_moves){
-        int target = __builtin_ctzll(curr_moves);
-        list.add({sq, target, 'k'});
-        curr_moves &= curr_moves -1;
+    Bitboard curr_moves =
+        get_bishop_moves(sq, board.all) & ~board.occupied[!us];
+    while (curr_moves) {
+      int target = __builtin_ctzll(curr_moves);
+      list.add({sq, target, 'b'});
+      curr_moves &= curr_moves - 1;
     }
+    pt &= pt - 1;
+  }
 };
 
-std::vector<Move> move_q(const Board& board, Bitboard pt, Color us, bool eval){
-    std::vector dg_moves = move_dg(board, pt, us, eval);
-    std::vector rc_moves = move_rc(board, pt, us, eval);
-    dg_moves.insert(dg_moves.end(), rc_moves.begin(), rc_moves.end());
-    for (Move& m : dg_moves) {
-        m.piece = 'q';
+void move_p(const Board &board, Bitboard pt, Color us, MoveList &list) {
+  bool color = us == WHITE;
+  int startrow = color ? 6 : 1;
+  int sign = color ? -1 : 1;
+  while (pt) {
+    int sq = __builtin_ctzll(pt);
+    int row = (sq - sq % 8) / 8;
+    int amt_reps = (row == startrow) ? 2 : 1;
+
+    for (int i = 1; i < amt_reps; i++) {
+      int target = sq + i * sign * 8;
+      if ((board.all >> target) & 1) {
+        break;
+      } else {
+        list.add({sq, target, 'p'});
+      }
     }
-    return dg_moves;
-    
+
+    Bitboard curr_moves = PAWN_ATTACKS[color][sq] & board.occupied[!us];
+    while (curr_moves) {
+      int target = __builtin_ctzll(curr_moves);
+      list.add({sq, target, 'p'});
+      curr_moves &= curr_moves - 1;
+    }
+
+    pt &= pt - 1;
+  }
+};
+
+void move_kn(const Board &board, Bitboard pt, Color us, MoveList &list) {
+  int sq = __builtin_ctzll(pt);
+  Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
+
+  while (curr_moves) {
+    int target = __builtin_ctzll(curr_moves);
+    list.add({sq, target, 'k'});
+    curr_moves &= curr_moves - 1;
+  }
 }
 
-void make_move(Board& board, int from, int to, int pt){
-     for(int i = 0; i < 6; i++){
-        board.pieces[!board.whoseTurn][i] &= ~(1ULL << to);
-        }   
-     board.pieces[board.whoseTurn][pt] |= (1ULL << to);
-     board.pieces[board.whoseTurn][pt] &= ~(1ULL << from);
-     board.occupied[board.whoseTurn]   &= ~(1ULL << from);  
-     board.occupied[board.whoseTurn]   |=  (1ULL << to);    
-     board.occupied[!board.whoseTurn] &= ~(1ULL << to);
-     board.whoseTurn = !board.whoseTurn;
-     board.all = board.occupied[0] | board.occupied[1];
+void move_k(const Board &board, Bitboard pt, Color us, MoveList &list) {
+  int sq = __builtin_ctzll(pt);
+  Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
+  while (curr_moves) {
+    int target = __builtin_ctzll(curr_moves);
+    list.add({sq, target, 'k'});
+    curr_moves &= curr_moves - 1;
+  }
+};
+
+void move_q(const Board &board, Bitboard pt, Color us, MoveList &list) {
+  while (pt) {
+    int sq = __builtin_ctzll(pt);
+    Bitboard current_moves_dg = get_bishop_moves(sq, board.all);
+    Bitboard current_moves_rc = get_rook_moves(sq, board.all);
+    current_moves_dg |= current_moves_rc;
+    while (current_moves_dg) {
+      int target = __builtin_ctzll(current_moves_dg);
+      list.add({sq, target, 'q'});
+      current_moves_dg &= current_moves_dg - 1;
+    }
+    pt &= pt - 1;
+  }
 }
 
-bool can_take_king(const Board& board){
-    using MoveGen = std::vector<Move>(*)(const Board&, Bitboard, Color us, bool eval);
-    const MoveGen generators[6] = { move_kn, move_rc, move_dg, move_k, move_q, move_p };
-    int sq = __builtin_ctzll(board.pieces[!board.whoseTurn][KING]);
-    for(int i = 0; i < 6; i++){
-        std::vector<Move> moves = generators[i](board, board.pieces[board.whoseTurn][i], Color(board.whoseTurn), false);
-        for(Move move : moves){
-            if(sq == move.to){return true;}
-        }
+void make_move(Board &board, int from, int to, int pt) {
+  for (int i = 0; i < 6; i++) {
+    board.pieces[!board.whoseTurn][i] &= ~(1ULL << to);
+  }
+  board.pieces[board.whoseTurn][pt] |= (1ULL << to);
+  board.pieces[board.whoseTurn][pt] &= ~(1ULL << from);
+  board.occupied[board.whoseTurn] &= ~(1ULL << from);
+  board.occupied[board.whoseTurn] |= (1ULL << to);
+  board.occupied[!board.whoseTurn] &= ~(1ULL << to);
+  board.whoseTurn = !board.whoseTurn;
+  board.all = board.occupied[0] | board.occupied[1];
+}
+
+bool can_take_king(const Board &board) {
+  using MoveGen =
+      std::vector<Move> (*)(const Board &, Bitboard, Color us, bool eval);
+  const MoveGen generators[6] = {move_kn, move_rc, move_dg,
+                                 move_k,  move_q,  move_p};
+  int sq = __builtin_ctzll(board.pieces[!board.whoseTurn][KING]);
+  for (int i = 0; i < 6; i++) {
+    std::vector<Move> moves = generators[i](
+        board, board.pieces[board.whoseTurn][i], Color(board.whoseTurn), false);
+    for (Move move : moves) {
+      if (sq == move.to) {
+        return true;
+      }
     }
+  }
+  return false;
+};
+
+uint64_t get_perft_rec(Board &board, int depth, int curr_depth) {
+  if (can_take_king(board)) {
+    return 0;
+  }
+  if (curr_depth == depth) {
+    return 1;
+  }
+  using MoveGen =
+      std::vector<Move> (*)(const Board &, Bitboard, Color us, bool eval);
+  const MoveGen generators[6] = {move_kn, move_rc, move_dg,
+                                 move_k,  move_q,  move_p};
+  uint64_t amount_moves = 0;
+  for (int i = 0; i < 6; i++) {
+    std::vector<Move> moves = generators[i](
+        board, board.pieces[board.whoseTurn][i], Color(board.whoseTurn), false);
+    for (Move move : moves) {
+      Board new_board = board;
+      make_move(new_board, move.from, move.to, i);
+      amount_moves += get_perft_rec(new_board, depth, curr_depth + 1);
+    }
+  }
+  return amount_moves;
+}
+
+int get_total_piece_amount(Board &board) {
+  int counter = 0;
+  Bitboard pt = board.all;
+  while (pt) {
+    counter++;
+    pt &= pt - 1;
+  }
+  return counter;
+}
+
+bool is_next_row(int a, int b) {
+  if (b / 8 == a / 8 - 1) {
+    return true;
+  } else {
     return false;
-};
-
-
-uint64_t get_perft_rec(Board& board, int depth, int curr_depth){
-    if(can_take_king(board)){return 0;}
-    if(curr_depth == depth){return 1;}
-    using MoveGen = std::vector<Move>(*)(const Board&, Bitboard, Color us, bool eval);
-    const MoveGen generators[6] = { move_kn, move_rc, move_dg, move_k, move_q, move_p };
-    uint64_t  amount_moves = 0;
-    for(int i = 0; i < 6; i++){
-        std::vector<Move> moves = generators[i](board, board.pieces[board.whoseTurn][i], Color(board.whoseTurn), false);
-        for(Move move : moves){
-            Board new_board = board; 
-            make_move(new_board, move.from, move.to, i);
-            amount_moves += get_perft_rec(new_board, depth, curr_depth+1);
+  }
+}
+int eval(Board &board) {
+  int points = 0;
+  uint64_t bonus_sq;
+  Board board_temp = board;
+  for (int i = 0; i < 2; i++) {
+    if (i == 1) {
+      points *= -1;
     }
-}
-    return amount_moves;
-
-}
-
-int get_total_piece_amount(Board& board){
-    int counter = 0;
-    Bitboard pt = board.all;
-    while(pt){
-        counter++;
-        pt &= pt - 1;
-            }
-    return counter; 
-}
-
-bool is_next_row(int a, int b){
-    if (b / 8 == a / 8 - 1 ) {return true;}
-    else{return false;}
-}
-int eval(Board& board){
-    int points = 0;
-    uint64_t bonus_sq;
-    Board board_temp = board;
-    for(int i = 0; i < 2; i++){
-        if(i == 1){ points *= -1;}
-        for(int j = 0; j < 6; j++){
-            Piece type = Piece(j);
-            Bitboard pt = board_temp.pieces[i][j];
-            Bitboard copy = pt;
-            switch(type){
-                case PAWN: {
-                    bonus_sq = 258704670720;
-                    while(pt){
-                        int sq = __builtin_ctzll(pt);
-                        points += ((bonus_sq >> sq) & 1) ? 20 : 0;
-                        points += (is_next_row(sq, sq-9) && (copy >> (sq - 9) & 1)) ? 10 : 0;
-                        points += (is_next_row(sq, sq-7) && copy >> (sq - 7) & 1) ? 10 : 0;
-                        points += 100;
-                        pt &= pt - 1;}
-                    break;}
-
-                case KING:{
-                    if(get_total_piece_amount(board) >= 20){
-                        int sq = __builtin_ctzll(pt);
-                        int row = (sq)/8;
-                        if(row > 1 && row < 6){
-                        points -= 100; 
-                        }
-                    }
-                    break;
-                }
-                case KNIGHT:{ 
-                    while(pt){
-                        points += 300; 
-                        points += 1 * move_kn(board, pt, Color(i), true).size();
-                        pt &= pt -1;
-                }
-                break;
-            }
-                case BISHOP:{
-                    while(pt){
-                    points += 320; 
-                    points += 1 * move_dg(board, pt, Color(i), true).size();
-                    pt &= pt -1; 
-                }
-                    break;
-                }
-                case ROOK:{
-                    while(pt){
-                    points += 450;
-                    points += 0.5 * move_rc(board, pt, Color(i), true).size();
-                    pt &= pt -1;
-                    }
-                    break;
-                }
-                case QUEEN:{
-                    while(pt){
-                    points += 800;
-                    points += 1 * move_q(board,pt, Color(i),  true).size();
-                    pt &= pt -1;
-                    }
-                    break;
-                }
-                default: return 0;
-            }
+    for (int j = 0; j < 6; j++) {
+      Piece type = Piece(j);
+      Bitboard pt = board_temp.pieces[i][j];
+      Bitboard copy = pt;
+      switch (type) {
+      case PAWN: {
+        bonus_sq = 258704670720;
+        while (pt) {
+          int sq = __builtin_ctzll(pt);
+          points += ((bonus_sq >> sq) & 1) ? 20 : 0;
+          points +=
+              (is_next_row(sq, sq - 9) && (copy >> (sq - 9) & 1)) ? 10 : 0;
+          points += (is_next_row(sq, sq - 7) && copy >> (sq - 7) & 1) ? 10 : 0;
+          points += 100;
+          pt &= pt - 1;
         }
-    }
-    return points;
-}
-//std::vector<Move> find_best_move(Board board, int top, int depth, int curr_depth){}
+        break;
+      }
 
+      case KING: {
+        if (get_total_piece_amount(board) >= 20) {
+          int sq = __builtin_ctzll(pt);
+          int row = (sq) / 8;
+          if (row > 1 && row < 6) {
+            points -= 100;
+          }
+        }
+        break;
+      }
+      case KNIGHT: {
+        while (pt) {
+          points += 300;
+          points += 1 * move_kn(board, pt, Color(i), true).size();
+          pt &= pt - 1;
+        }
+        break;
+      }
+      case BISHOP: {
+        while (pt) {
+          points += 320;
+          points += 1 * move_dg(board, pt, Color(i), true).size();
+          pt &= pt - 1;
+        }
+        break;
+      }
+      case ROOK: {
+        while (pt) {
+          points += 450;
+          points += 0.5 * move_rc(board, pt, Color(i), true).size();
+          pt &= pt - 1;
+        }
+        break;
+      }
+      case QUEEN: {
+        while (pt) {
+          points += 800;
+          points += 1 * move_q(board, pt, Color(i), true).size();
+          pt &= pt - 1;
+        }
+        break;
+      }
+      default:
+        return 0;
+      }
+    }
+  }
+  return points;
+}
+// std::vector<Move> find_best_move(Board board, int top, int depth, int
+// curr_depth){}
