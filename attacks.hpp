@@ -1,4 +1,5 @@
 #pragma once
+#include "board.h"
 #include <array>
 #include <cstdint>
 #include <random>
@@ -43,7 +44,7 @@ inline constexpr std::array<uint64_t, 64> KING_ATTACKS = []() {
     uint64_t temp = 0ULL;
     for (int i = 0; i < 8; i++) {
       int move = moves_idx[i];
-      int target = move + i;
+      int target = move + j;
       if (target > 63 || target < 0) {
         continue;
       }
@@ -61,7 +62,7 @@ inline constexpr std::array<std::array<uint64_t, 64>, 2> PAWN_ATTACKS = []() {
   std::array<std::array<uint64_t, 64>, 2> table{};
   int move_idx[2] = {7, 9};
   for (int i = 0; i < 2; i++) {
-    int sign = i == 0 ? -1 : 1;
+    int sign = i == 0 ? 1 : -1;
     for (int sq = 0; sq < 64; sq++) {
       uint64_t temp = 0ULL;
       for (int m : move_idx) {
@@ -108,7 +109,7 @@ inline constexpr std::array<uint64_t, 64> BISHOP_LINES = []() {
     int top_l = sq - 9 * std::min(row, col);
     int bot_l = sq + 7 * (std::min(7 - row, col));
     int top_r = sq - 7 * std::min(row, 7 - col);
-    int bot_r = sq + 9 * (std::min(7 - row, col));
+    int bot_r = sq + 9 * (std::min(7 - row, 7 - col));
     for (int i = top_l + 9; i < bot_r; i += 9) {
       temp |= (1ULL << i);
     }
@@ -123,34 +124,38 @@ inline constexpr std::array<uint64_t, 64> BISHOP_LINES = []() {
 
 // Bruteforce for rook / Bishop attacks
 
-Bitboard calc_bishop_attacks(int sq, Bitboard blocks) {
+inline Bitboard calc_bishop_attacks(int sq, Bitboard blocks) {
   Bitboard attacks = 0ULL;
   int col = sq % 8;
   int row = sq / 8;
+  int top_l = sq - 9 * std::min(row, col);
+  int bot_l = sq + 7 * (std::min(7 - row, col));
+  int top_r = sq - 7 * std::min(row, 7 - col);
+  int bot_r = sq + 9 * (std::min(7 - row, 7 - col));
 
-  for (int gr = 1; gr <= 7 - col; gr++) {
-    Bitboard temp = (1ULL << (sq + gr));
+  for (int gtr = sq - 7; gtr >= top_r; gtr -= 7) {
+    Bitboard temp = (1ULL << (gtr));
     attacks |= temp;
     if (blocks & temp) {
       break;
     }
   }
-  for (int gl = 1; gl <= col; gl++) {
-    Bitboard temp = 1ULL << (sq - gl);
+  for (int gtl = sq - 9; gtl >= top_l; gtl -= 9) {
+    Bitboard temp = 1ULL << (gtl);
     attacks |= temp;
     if (blocks & temp)
       break;
   }
 
-  for (int gu = 1; gu <= 7 - row; gu++) {
-    Bitboard temp = 1ULL << (sq + gu * 8);
+  for (int gbr = sq + 9; gbr <= bot_r; gbr += 9) {
+    Bitboard temp = 1ULL << (gbr);
     attacks |= temp;
     if (blocks & temp)
       break;
   }
 
-  for (int gd = 1; gd <= row; gd++) {
-    Bitboard temp = 1ULL << (sq - gd * 8);
+  for (int gbl = sq + 7; gbl <= bot_l; gbl += 7) {
+    Bitboard temp = 1ULL << (gbl);
     attacks |= temp;
     if (blocks & temp)
       break;
@@ -158,7 +163,7 @@ Bitboard calc_bishop_attacks(int sq, Bitboard blocks) {
   return attacks;
 }
 
-Bitboard calc_rook_attacks(int sq, Bitboard blocks) {
+inline Bitboard calc_rook_attacks(int sq, Bitboard blocks) {
   Bitboard attacks = 0ULL;
   int col = sq % 8;
   int row = sq / 8;
@@ -195,7 +200,7 @@ Bitboard calc_rook_attacks(int sq, Bitboard blocks) {
 
 // Helper + Magic functions
 
-Bitboard blocker_layout(int combo_id, Bitboard mask) {
+inline Bitboard blocker_layout(int combo_id, Bitboard mask) {
   Bitboard blockers = 0ULL;
   int bit_index = 0;
   while (mask) {
@@ -211,12 +216,12 @@ Bitboard blocker_layout(int combo_id, Bitboard mask) {
   return blockers;
 }
 
-uint64_t random_sparse_u64(std::mt19937_64 &rng) {
+inline uint64_t random_sparse_u64(std::mt19937_64 &rng) {
   return rng() & rng() & rng();
 }
 
-void get_magic_numbers(bool is_bishop) {
-  // const int shift = is_bishop ? 55 : 52;
+inline void get_magic_numbers(bool is_bishop) {
+  const int shift = is_bishop ? 55 : 52;
   std::mt19937_64 rng(1070372ULL);
   for (int sq = 0; sq < 64; sq++) {
     Bitboard mask = is_bishop ? BISHOP_LINES[sq] : ROOK_LINES[sq];
@@ -247,7 +252,7 @@ void get_magic_numbers(bool is_bishop) {
       bool collision = false;
 
       for (int combo_id = 0; combo_id < num_combos; combo_id++) {
-        uint64_t hash = (blockers[combo_id] * magic_int) >> 52;
+        uint64_t hash = (blockers[combo_id] * magic_int) >> shift;
 
         if (!occupied[hash]) {
           occupied[hash] = true;
@@ -279,13 +284,13 @@ void get_magic_numbers(bool is_bishop) {
 // Get poss moves for magic pieces
 
 inline Bitboard get_rook_moves(int sq, Bitboard all_pieces) {
-  Bitboard blocker = all_pieces * ROOK_LINES[sq];
+  Bitboard blocker = all_pieces & ROOK_LINES[sq];
   uint64_t hash = (blocker * ROOK_MAGICS[sq]) >> 52;
   return ROOK_ATTACKS[sq][hash];
 }
 
 inline Bitboard get_bishop_moves(int sq, Bitboard all_pieces) {
-  Bitboard blocker = all_pieces * BISHOP_LINES[sq];
-  uint64_t hash = (blocker * BISHOP_MAGICS[sq]) >> 52;
+  Bitboard blocker = all_pieces & BISHOP_LINES[sq];
+  uint64_t hash = (blocker * BISHOP_MAGICS[sq]) >> 55;
   return BISHOP_ATTACKS[sq][hash];
 }

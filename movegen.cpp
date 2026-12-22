@@ -5,7 +5,7 @@
 void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list) {
   while (pt) {
     int sq = __builtin_ctzll(pt);
-    Bitboard curr_moves = get_rook_moves(sq, board.all) & ~board.occupied[!us];
+    Bitboard curr_moves = get_rook_moves(sq, board.all) & ~board.occupied[us];
     while (curr_moves) {
       int target = __builtin_ctzll(curr_moves);
       list.add({sq, target, 'r'});
@@ -18,8 +18,7 @@ void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list) {
 void move_dg(const Board &board, Bitboard pt, Color us, MoveList &list) {
   while (pt) {
     int sq = __builtin_ctzll(pt);
-    Bitboard curr_moves =
-        get_bishop_moves(sq, board.all) & ~board.occupied[!us];
+    Bitboard curr_moves = get_bishop_moves(sq, board.all) & ~board.occupied[us];
     while (curr_moves) {
       int target = __builtin_ctzll(curr_moves);
       list.add({sq, target, 'b'});
@@ -38,7 +37,7 @@ void move_p(const Board &board, Bitboard pt, Color us, MoveList &list) {
     int row = (sq - sq % 8) / 8;
     int amt_reps = (row == startrow) ? 2 : 1;
 
-    for (int i = 1; i < amt_reps; i++) {
+    for (int i = 1; i <= amt_reps; i++) {
       int target = sq + i * sign * 8;
       if ((board.all >> target) & 1) {
         break;
@@ -59,13 +58,15 @@ void move_p(const Board &board, Bitboard pt, Color us, MoveList &list) {
 };
 
 void move_kn(const Board &board, Bitboard pt, Color us, MoveList &list) {
-  int sq = __builtin_ctzll(pt);
-  Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
-
-  while (curr_moves) {
-    int target = __builtin_ctzll(curr_moves);
-    list.add({sq, target, 'k'});
-    curr_moves &= curr_moves - 1;
+  while (pt) {
+    int sq = __builtin_ctzll(pt);
+    Bitboard curr_moves = KNIGHT_ATTACKS[sq] & ~board.occupied[us];
+    while (curr_moves) {
+      int target = __builtin_ctzll(curr_moves);
+      list.add({sq, target, 'n'});
+      curr_moves &= curr_moves - 1;
+    }
+    pt &= pt - 1;
   }
 }
 
@@ -85,6 +86,7 @@ void move_q(const Board &board, Bitboard pt, Color us, MoveList &list) {
     Bitboard current_moves_dg = get_bishop_moves(sq, board.all);
     Bitboard current_moves_rc = get_rook_moves(sq, board.all);
     current_moves_dg |= current_moves_rc;
+    current_moves_dg = current_moves_dg & ~board.occupied[us];
     while (current_moves_dg) {
       int target = __builtin_ctzll(current_moves_dg);
       list.add({sq, target, 'q'});
@@ -103,50 +105,37 @@ void make_move(Board &board, int from, int to, int pt) {
   board.occupied[board.whoseTurn] &= ~(1ULL << from);
   board.occupied[board.whoseTurn] |= (1ULL << to);
   board.occupied[!board.whoseTurn] &= ~(1ULL << to);
-  board.whoseTurn = !board.whoseTurn;
+  board.whoseTurn = board.whoseTurn == WHITE ? BLACK : WHITE;
   board.all = board.occupied[0] | board.occupied[1];
 }
 
-bool can_take_king(const Board &board) {
-  using MoveGen =
-      std::vector<Move> (*)(const Board &, Bitboard, Color us, bool eval);
-  const MoveGen generators[6] = {move_kn, move_rc, move_dg,
-                                 move_k,  move_q,  move_p};
-  int sq = __builtin_ctzll(board.pieces[!board.whoseTurn][KING]);
-  for (int i = 0; i < 6; i++) {
-    std::vector<Move> moves = generators[i](
-        board, board.pieces[board.whoseTurn][i], Color(board.whoseTurn), false);
-    for (Move move : moves) {
-      if (sq == move.to) {
-        return true;
-      }
-    }
-  }
-  return false;
-};
+bool can_take_king(const Board &board) { return false; };
+
+void fill_all_moves(Board &board, MoveList &list) {
+  move_rc(board, board.pieces[board.whoseTurn][ROOK], board.whoseTurn, list);
+  move_dg(board, board.pieces[board.whoseTurn][BISHOP], board.whoseTurn, list);
+  move_k(board, board.pieces[board.whoseTurn][KING], board.whoseTurn, list);
+  move_kn(board, board.pieces[board.whoseTurn][KNIGHT], board.whoseTurn, list);
+  move_p(board, board.pieces[board.whoseTurn][PAWN], board.whoseTurn, list);
+  move_q(board, board.pieces[board.whoseTurn][QUEEN], board.whoseTurn, list);
+}
 
 uint64_t get_perft_rec(Board &board, int depth, int curr_depth) {
+  MoveList list;
+  fill_all_moves(board, list);
+  for (int i = 0; i < 10; i++) {
+    std::cout << "Can Move: " << list.moves[i].piece
+              << " from: " << list.moves[i].from << " to: " << list.moves[i].to
+              << std::endl;
+  }
   if (can_take_king(board)) {
     return 0;
   }
   if (curr_depth == depth) {
     return 1;
   }
-  using MoveGen =
-      std::vector<Move> (*)(const Board &, Bitboard, Color us, bool eval);
-  const MoveGen generators[6] = {move_kn, move_rc, move_dg,
-                                 move_k,  move_q,  move_p};
-  uint64_t amount_moves = 0;
-  for (int i = 0; i < 6; i++) {
-    std::vector<Move> moves = generators[i](
-        board, board.pieces[board.whoseTurn][i], Color(board.whoseTurn), false);
-    for (Move move : moves) {
-      Board new_board = board;
-      make_move(new_board, move.from, move.to, i);
-      amount_moves += get_perft_rec(new_board, depth, curr_depth + 1);
-    }
-  }
-  return amount_moves;
+  std::cout << list.count << std::endl;
+  return list.count;
 }
 
 int get_total_piece_amount(Board &board) {
@@ -206,7 +195,6 @@ int eval(Board &board) {
       case KNIGHT: {
         while (pt) {
           points += 300;
-          points += 1 * move_kn(board, pt, Color(i), true).size();
           pt &= pt - 1;
         }
         break;
@@ -214,7 +202,6 @@ int eval(Board &board) {
       case BISHOP: {
         while (pt) {
           points += 320;
-          points += 1 * move_dg(board, pt, Color(i), true).size();
           pt &= pt - 1;
         }
         break;
@@ -222,7 +209,6 @@ int eval(Board &board) {
       case ROOK: {
         while (pt) {
           points += 450;
-          points += 0.5 * move_rc(board, pt, Color(i), true).size();
           pt &= pt - 1;
         }
         break;
@@ -230,7 +216,6 @@ int eval(Board &board) {
       case QUEEN: {
         while (pt) {
           points += 800;
-          points += 1 * move_q(board, pt, Color(i), true).size();
           pt &= pt - 1;
         }
         break;
