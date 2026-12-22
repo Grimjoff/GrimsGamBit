@@ -1,6 +1,7 @@
 #include "movegen.h"
 #include "attacks.hpp"
 #include "board.h"
+#include <cstdlib>
 
 void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list) {
   while (pt) {
@@ -47,6 +48,10 @@ void move_p(const Board &board, Bitboard pt, Color us, MoveList &list) {
     }
 
     Bitboard curr_moves = PAWN_ATTACKS[color][sq] & board.occupied[!us];
+    if (board.ep_sq != 64 && (PAWN_ATTACKS[color][sq] >> board.ep_sq) & 1) {
+      curr_moves |= (1ULL << board.ep_sq);
+    }
+
     while (curr_moves) {
       int target = __builtin_ctzll(curr_moves);
       list.add({sq, target, PAWN});
@@ -97,14 +102,27 @@ void move_q(const Board &board, Bitboard pt, Color us, MoveList &list) {
 }
 
 void make_move(Board &board, int from, int to, Piece pt) {
-  for (int i = 0; i < 6; i++) {
-    board.pieces[!board.whoseTurn][i] &= ~(1ULL << to);
+  board.ep_sq = 64;
+  int captured_sq = to;
+  if (pt == PAWN) {
+    if (from % 8 != to % 8 && !((board.all >> to) & 1)) {
+      bool color = board.whoseTurn == WHITE;
+      int sign = color ? -1 : 1;
+      captured_sq = to - sign * 8;
+    }
+    if (std::abs(to - from) == 16) {
+      board.ep_sq = (from + to) / 2;
+    }
   }
+  for (int i = 0; i < 6; i++) {
+    board.pieces[!board.whoseTurn][i] &= ~(1ULL << captured_sq);
+  }
+
   board.pieces[board.whoseTurn][pt] |= (1ULL << to);
   board.pieces[board.whoseTurn][pt] &= ~(1ULL << from);
   board.occupied[board.whoseTurn] &= ~(1ULL << from);
   board.occupied[board.whoseTurn] |= (1ULL << to);
-  board.occupied[!board.whoseTurn] &= ~(1ULL << to);
+  board.occupied[!board.whoseTurn] &= ~(1ULL << captured_sq);
   board.whoseTurn = board.whoseTurn == WHITE ? BLACK : WHITE;
   board.all = board.occupied[0] | board.occupied[1];
 }

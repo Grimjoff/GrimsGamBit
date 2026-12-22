@@ -8,7 +8,7 @@
 #include <vector>
 
 void perft_check(Board &board, int depth) {
-  for (int i = 0; i <= depth; i++) {
+  for (int i = 1; i <= depth; i++) {
     uint64_t perft = get_perft_rec(board, i);
     std::cout << "Output for " << i << " moves " << perft << std::endl;
   }

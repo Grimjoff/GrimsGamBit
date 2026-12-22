@@ -16,6 +16,7 @@ struct Board {
   Bitboard occupied[2]{};
   Bitboard all{};
   Color whoseTurn = WHITE;
+  int ep_sq = 64;
 };
 
 void setup(Board &board, std::string_view fen);
