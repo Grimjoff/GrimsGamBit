@@ -8,7 +8,7 @@ void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list) {
     Bitboard curr_moves = get_rook_moves(sq, board.all) & ~board.occupied[us];
     while (curr_moves) {
       int target = __builtin_ctzll(curr_moves);
-      list.add({sq, target, 'r'});
+      list.add({sq, target, ROOK});
       curr_moves &= curr_moves - 1;
     }
     pt &= pt - 1;
@@ -21,7 +21,7 @@ void move_dg(const Board &board, Bitboard pt, Color us, MoveList &list) {
     Bitboard curr_moves = get_bishop_moves(sq, board.all) & ~board.occupied[us];
     while (curr_moves) {
       int target = __builtin_ctzll(curr_moves);
-      list.add({sq, target, 'b'});
+      list.add({sq, target, BISHOP});
       curr_moves &= curr_moves - 1;
     }
     pt &= pt - 1;
@@ -42,14 +42,14 @@ void move_p(const Board &board, Bitboard pt, Color us, MoveList &list) {
       if ((board.all >> target) & 1) {
         break;
       } else {
-        list.add({sq, target, 'p'});
+        list.add({sq, target, PAWN});
       }
     }
 
     Bitboard curr_moves = PAWN_ATTACKS[color][sq] & board.occupied[!us];
     while (curr_moves) {
       int target = __builtin_ctzll(curr_moves);
-      list.add({sq, target, 'p'});
+      list.add({sq, target, PAWN});
       curr_moves &= curr_moves - 1;
     }
 
@@ -63,7 +63,7 @@ void move_kn(const Board &board, Bitboard pt, Color us, MoveList &list) {
     Bitboard curr_moves = KNIGHT_ATTACKS[sq] & ~board.occupied[us];
     while (curr_moves) {
       int target = __builtin_ctzll(curr_moves);
-      list.add({sq, target, 'n'});
+      list.add({sq, target, KNIGHT});
       curr_moves &= curr_moves - 1;
     }
     pt &= pt - 1;
@@ -75,7 +75,7 @@ void move_k(const Board &board, Bitboard pt, Color us, MoveList &list) {
   Bitboard curr_moves = KING_ATTACKS[sq] & ~board.occupied[us];
   while (curr_moves) {
     int target = __builtin_ctzll(curr_moves);
-    list.add({sq, target, 'k'});
+    list.add({sq, target, KING});
     curr_moves &= curr_moves - 1;
   }
 };
@@ -89,14 +89,14 @@ void move_q(const Board &board, Bitboard pt, Color us, MoveList &list) {
     current_moves_dg = current_moves_dg & ~board.occupied[us];
     while (current_moves_dg) {
       int target = __builtin_ctzll(current_moves_dg);
-      list.add({sq, target, 'q'});
+      list.add({sq, target, QUEEN});
       current_moves_dg &= current_moves_dg - 1;
     }
     pt &= pt - 1;
   }
 }
 
-void make_move(Board &board, int from, int to, int pt) {
+void make_move(Board &board, int from, int to, Piece pt) {
   for (int i = 0; i < 6; i++) {
     board.pieces[!board.whoseTurn][i] &= ~(1ULL << to);
   }
@@ -109,7 +109,16 @@ void make_move(Board &board, int from, int to, int pt) {
   board.all = board.occupied[0] | board.occupied[1];
 }
 
-bool can_take_king(const Board &board) { return false; };
+bool can_take_king(const Board &board, MoveList &list) {
+  Bitboard pt = board.pieces[!board.whoseTurn][KING];
+  int sq = __builtin_ctzll(pt);
+  for (int i = 0; i < list.count; i++) {
+    if (list.moves[i].to == sq) {
+      return true;
+    }
+  }
+  return false;
+};
 
 void fill_all_moves(Board &board, MoveList &list) {
   move_rc(board, board.pieces[board.whoseTurn][ROOK], board.whoseTurn, list);
@@ -123,19 +132,21 @@ void fill_all_moves(Board &board, MoveList &list) {
 uint64_t get_perft_rec(Board &board, int depth, int curr_depth) {
   MoveList list;
   fill_all_moves(board, list);
-  for (int i = 0; i < 10; i++) {
-    std::cout << "Can Move: " << list.moves[i].piece
-              << " from: " << list.moves[i].from << " to: " << list.moves[i].to
-              << std::endl;
-  }
-  if (can_take_king(board)) {
+
+  if (can_take_king(board, list)) {
     return 0;
   }
   if (curr_depth == depth) {
     return 1;
   }
-  std::cout << list.count << std::endl;
-  return list.count;
+  uint64_t result = 0;
+  for (int i = 0; i < list.count; i++) {
+    Board new_board = board;
+    make_move(new_board, list.moves[i].from, list.moves[i].to,
+              list.moves[i].piece);
+    result += get_perft_rec(new_board, depth, curr_depth + 1);
+  }
+  return result;
 }
 
 int get_total_piece_amount(Board &board) {

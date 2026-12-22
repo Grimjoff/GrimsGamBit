@@ -9,7 +9,7 @@ enum Piece { KNIGHT, ROOK, BISHOP, KING, QUEEN, PAWN };
 struct Move {
   int from;
   int to;
-  char piece;
+  Piece piece;
 };
 struct Board {
   Bitboard pieces[2][6]{};
