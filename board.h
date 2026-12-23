@@ -5,6 +5,7 @@
 
 using Bitboard = uint64_t;
 enum Color { BLACK, WHITE };
+inline Color opposite(Color c) { return c == WHITE ? BLACK : WHITE; }
 enum Piece { KNIGHT, ROOK, BISHOP, KING, QUEEN, PAWN };
 struct Move {
   int from;
@@ -16,6 +17,9 @@ struct Board {
   Bitboard occupied[2]{};
   Bitboard all{};
   Color whoseTurn = WHITE;
+  Bitboard castlers =
+      0x9100000000000091ULL; // All squares relevant for castling (Start squares
+                             // for rooks and kings)
   int ep_sq = 64;
 };
 
