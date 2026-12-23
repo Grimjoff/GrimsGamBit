@@ -11,6 +11,7 @@ struct Move {
   int from;
   int to;
   Piece piece;
+  Piece promo = PAWN;
 };
 struct Board {
   Bitboard pieces[2][6]{};
