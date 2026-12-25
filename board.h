@@ -28,3 +28,4 @@ void setup(Board &board, std::string_view fen);
 std::string convertbb(int sq);
 void print_board(Board &board);
 void print_bb(Bitboard board);
+void print_best_move(Move move);

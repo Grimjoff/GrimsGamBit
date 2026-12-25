@@ -1,6 +1,8 @@
 #include "movegen.h"
 #include "attacks.hpp"
 #include "board.h"
+#include <algorithm>
+#include <cmath>
 #include <cstdlib>
 
 void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list) {
@@ -258,6 +260,10 @@ bool is_next_row(int a, int b) {
   }
 }
 int eval(Board &board) {
+  int eKingSq = __builtin_ctzll(board.pieces[!board.whoseTurn][KING]);
+  if (is_square_attacked(board, eKingSq, board.whoseTurn)) {
+    return 999999;
+  }
   int points = 0;
   uint64_t bonus_sq;
   Board board_temp = board;
@@ -327,7 +333,45 @@ int eval(Board &board) {
       }
     }
   }
+  if (board.whoseTurn == BLACK) {
+    points *= -1;
+  }
   return points;
 }
-// std::vector<Move> find_best_move(Board board, int top, int depth, int
-// curr_depth){}
+
+int search(Board &board, int depth) {
+  if (depth == 0) {
+    return eval(board);
+  }
+  MoveList list;
+  float best = -INFINITY;
+  fill_all_moves(board, list);
+  for (int i = 0; i < list.count; i++) {
+    Board temp_board = board;
+    make_move(temp_board, list.moves[i].from, list.moves[i].to,
+              list.moves[i].piece, list.moves[i].promo);
+    int score = -search(temp_board, depth - 1);
+    if (score > best) {
+      best = score;
+    }
+  }
+  return best;
+}
+
+Move find_best_move(Board &board, int depth) {
+  Move best_move;
+  float best = -INFINITY;
+  MoveList list;
+  fill_all_moves(board, list);
+  for (int i = 0; i < list.count; i++) {
+    Board temp_board = board;
+    make_move(temp_board, list.moves[i].from, list.moves[i].to,
+              list.moves[i].piece, list.moves[i].promo);
+    int score = -search(temp_board, depth - 1);
+    if (score > best) {
+      best = score;
+      best_move = list.moves[i];
+    }
+  }
+  return best_move;
+}
