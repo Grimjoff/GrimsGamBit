@@ -260,11 +260,15 @@ bool is_next_row(int a, int b) {
   }
 }
 int eval(Board &board) {
-  int eKingSq = __builtin_ctzll(board.pieces[!board.whoseTurn][KING]);
-  if (is_square_attacked(board, eKingSq, board.whoseTurn)) {
-    return 999999;
-  }
   int points = 0;
+  if (board.pieces[opposite(board.whoseTurn)][KING] == 0) {
+    points = 9999999;
+    if (board.whoseTurn == BLACK) {
+      points *= -1;
+    }
+    return points;
+  }
+
   uint64_t bonus_sq;
   Board board_temp = board;
   for (int i = 0; i < 2; i++) {
@@ -302,7 +306,9 @@ int eval(Board &board) {
       }
       case KNIGHT: {
         while (pt) {
+          int sq = __builtin_ctzll(pt);
           points += 300;
+          points += 5 * KNIGHT_ATTACK_COUNT[sq];
           pt &= pt - 1;
         }
         break;
@@ -339,20 +345,38 @@ int eval(Board &board) {
   return points;
 }
 
-int search(Board &board, int depth) {
+int search(Board &board, int depth, int alpha, int beta) {
+  Color us = board.whoseTurn;
+  if (is_square_attacked(
+          board, __builtin_ctzll(board.pieces[opposite(us)][KING]), us)) {
+    return 100000;
+  }
+
   if (depth == 0) {
     return eval(board);
   }
+
   MoveList list;
-  float best = -INFINITY;
+  int best = -1000000;
   fill_all_moves(board, list);
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
     make_move(temp_board, list.moves[i].from, list.moves[i].to,
               list.moves[i].piece, list.moves[i].promo);
-    int score = -search(temp_board, depth - 1);
+    if (is_square_attacked(temp_board,
+                           __builtin_ctzll(temp_board.pieces[us][KING]),
+                           opposite(us))) {
+      continue;
+    }
+    int score = -search(temp_board, depth - 1, -beta, -alpha);
     if (score > best) {
       best = score;
+    }
+    if (best > alpha) {
+      alpha = best;
+    }
+    if (alpha >= beta) {
+      break;
     }
   }
   return best;
@@ -362,15 +386,19 @@ Move find_best_move(Board &board, int depth) {
   Move best_move;
   float best = -INFINITY;
   MoveList list;
+  int alpha = -1000000, beta = 1000000;
   fill_all_moves(board, list);
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
     make_move(temp_board, list.moves[i].from, list.moves[i].to,
               list.moves[i].piece, list.moves[i].promo);
-    int score = -search(temp_board, depth - 1);
+    int score = -search(temp_board, depth - 1, -beta, -alpha);
     if (score > best) {
       best = score;
       best_move = list.moves[i];
+    }
+    if (score > alpha) {
+      alpha = score;
     }
   }
   return best_move;

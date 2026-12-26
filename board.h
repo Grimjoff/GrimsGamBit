@@ -29,3 +29,5 @@ std::string convertbb(int sq);
 void print_board(Board &board);
 void print_bb(Bitboard board);
 void print_best_move(Move move);
+Move make_move_wrapper(std::string input);
+int convertTObb(std::string input);

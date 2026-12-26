@@ -5,7 +5,6 @@
 #include <cstdint>
 #include <iostream>
 #include <string_view>
-#include <vector>
 
 void perft_check(Board &board, int depth) {
   for (int i = 1; i <= depth; i++) {
@@ -13,18 +12,41 @@ void perft_check(Board &board, int depth) {
     std::cout << "Output for " << i << " moves " << perft << std::endl;
   }
 }
+
+void self_play(Board &board) {
+  for (int i = 0; i < 100; i++) {
+    std::cout << i << ": ";
+    Move bestMove = find_best_move(board, 8);
+    print_best_move(bestMove);
+    make_move(board, bestMove.from, bestMove.to, bestMove.piece,
+              bestMove.promo);
+  }
+}
+
+void play_human(Board &board) {
+  for (int i = 0; i < 100; i++) {
+    std::cout << i << ": ";
+    Move bestMove = find_best_move(board, 6);
+    print_best_move(bestMove);
+    make_move(board, bestMove.from, bestMove.to, bestMove.piece,
+              bestMove.promo);
+
+    std::cout << "Enter Move to continue..." << std::endl;
+    std::string input;
+    std::getline(std::cin, input);
+    Move enemyMove = make_move_wrapper(input);
+    make_move(board, enemyMove.from, enemyMove.to, enemyMove.piece,
+              enemyMove.promo);
+  }
+}
+
 int main() {
   get_magic_numbers(false); // rooks
   get_magic_numbers(true);  // bishops
   Board board;
-  setup(board, "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR"); // default
-  // setup(board, "3r4/5k1p/3p2p1/1p1N1p2/5P2/1P1RPKPP/r7/8");
-  //  showAllMoves(board);
-  //  std::vector<Move> moves = move_kn(board, board.pieces[WHITE][KNIGHT]);
-  //  for (const Move& m : moves) {
-  //  std::cout << convertbb(m.from) << " -> " << convertbb(m.to) << " (" <<
-  //  m.piece << ")\n";
-  // int score = eval(board);
-  // std::cout << score << std::endl;
-  perft_check(board, 5);
+  std::string s = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+  setup(board, s);
+  board.whoseTurn = WHITE;
+
+  play_human(board);
 };

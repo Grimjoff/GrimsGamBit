@@ -17,7 +17,7 @@ void move_q(const Board &board, Bitboard pt, Color us, MoveList &list);
 void move_p(const Board &board, Bitboard pt, Color us, MoveList &list);
 uint64_t get_perft_rec(Board &board, int depth = 2, int curr_depth = 0);
 void make_move(Board &board, int from, int to, Piece pt, Piece promo = PAWN);
-int search(Board &board, int depth);
+int search(Board &board, int depth, int alpha, int beta);
 Move find_best_move(Board &board, int depth);
 int eval(Board &board);
 bool same_row_square(int a, int b);

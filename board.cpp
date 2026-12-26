@@ -6,6 +6,12 @@ std::string convertbb(int sq) {
 
   return std::string(1, file) + std::to_string(rank);
 };
+
+int convertTObb(std::string input) {
+  int col = input[0] - 'a';
+  int row = 8 - (input[1] - '0');
+  return row * 8 + col;
+}
 const char *PIECE_NAMES[] = {"Knight", "Rook",  "Bishop",
                              "King",   "Queen", "Pawn"};
 
@@ -96,4 +102,33 @@ void setup(Board &board, std::string_view pieces) {
       sq++;
     }
   }
+}
+
+Move make_move_wrapper(std::string input) {
+  Piece piece;
+  Move move;
+  switch (input[0]) {
+  case 'r':
+    piece = ROOK;
+    break;
+  case 'k':
+    piece = KING;
+    break;
+  case 'q':
+    piece = QUEEN;
+    break;
+  case 'n':
+    piece = KNIGHT;
+    break;
+  case 'p':
+    piece = PAWN;
+    break;
+  case 'b':
+    piece = BISHOP;
+    break;
+  }
+  int from = convertTObb(input.substr(1, 2));
+  int to = convertTObb(input.substr(3, 4));
+  move = {from, to, piece};
+  return move;
 }

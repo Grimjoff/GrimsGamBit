@@ -36,6 +36,16 @@ inline constexpr std::array<uint64_t, 64> KNIGHT_ATTACKS = []() {
   return table;
 }();
 
+inline constexpr std::array<uint8_t, 64> KNIGHT_ATTACK_COUNT = []() {
+  std::array<uint8_t, 64> table{};
+  for (int sq = 0; sq < 64; sq++) {
+    Bitboard attacks = KNIGHT_ATTACKS[sq];
+    int count = __builtin_popcountll(attacks);
+    table[sq] = count;
+  }
+  return table;
+}();
+
 inline constexpr std::array<uint64_t, 64> KING_ATTACKS = []() {
   int moves_idx[8] = {-7, -8, -9, -1, 1, 7, 8, 9};
   int new_row[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
