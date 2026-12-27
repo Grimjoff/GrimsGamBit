@@ -1,11 +1,11 @@
 #include "attacks.hpp"
 #include "board.h"
 #include "movegen.h"
+#include "uci.h"
 #include <cctype>
 #include <cstdint>
 #include <fstream>
 #include <iostream>
-#include <string_view>
 
 std::string file_name() {
   std::random_device rd;
@@ -108,11 +108,5 @@ void play_human(Board &board, int depth, std::string fen_setup, bool log) {
 int main() {
   get_magic_numbers(false); // rooks
   get_magic_numbers(true);  // bishops
-  Board board;
-  std::string s =
-      "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6";
-  setup(board, s);
-  board.whoseTurn = BLACK;
-  board.castlers = 0;
-  play_human(board, 30, s, false);
+  uci_loop();
 };
