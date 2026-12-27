@@ -4,7 +4,39 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdlib>
+#include <string>
 
+std::vector<Board> history;
+
+bool seen_before(const Board &board) {
+  bool seen = false;
+  for (const Board &boardH : history) {
+    if (seen) {
+      return true;
+    }
+    if (boardH.whoseTurn != board.whoseTurn) {
+      continue;
+    }
+    if (boardH.castlers != board.castlers || boardH.ep_sq != board.ep_sq)
+      continue;
+
+    if (boardH.all != board.all) {
+      continue;
+    }
+    bool same = true;
+    for (int c = 0; c < 2; c++) {
+      for (int i = 0; i < 6; i++) {
+        if (boardH.pieces[c][i] != board.pieces[c][i]) {
+          same = false;
+        }
+      }
+    }
+    if (same) {
+      return true;
+    };
+  }
+  return false;
+}
 void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list) {
   while (pt) {
     int sq = __builtin_ctzll(pt);
@@ -259,6 +291,9 @@ bool is_next_row(int a, int b) {
     return false;
   }
 }
+
+const int PASSED[] = {0, 10, 20, 35, 60, 100, 150, 0};
+
 int eval(Board &board) {
   int points = 0;
   if (board.pieces[opposite(board.whoseTurn)][KING] == 0) {
@@ -289,6 +324,9 @@ int eval(Board &board) {
               (is_next_row(sq, sq - 9) && (copy >> (sq - 9) & 1)) ? 10 : 0;
           points += (is_next_row(sq, sq - 7) && copy >> (sq - 7) & 1) ? 10 : 0;
           points += 100;
+          if ((PASSED_MASK[i][sq] & board.pieces[!i][PAWN]) == 0) {
+            points += PASSED[i == WHITE ? 6 - sq / 8 : sq / 8 - 1];
+          }
           pt &= pt - 1;
         }
         break;
@@ -316,12 +354,21 @@ int eval(Board &board) {
       case BISHOP: {
         while (pt) {
           points += 320;
+          int sq = __builtin_ctzll(pt);
+
+          points += 5 * __builtin_popcountll(get_bishop_moves(sq, board.all) &
+                                             ~board.occupied[i]);
+
           pt &= pt - 1;
         }
         break;
       }
       case ROOK: {
         while (pt) {
+          int sq = __builtin_ctzll(pt);
+
+          points += 5 * __builtin_popcountll(get_rook_moves(sq, board.all) &
+                                             ~board.occupied[i]);
           points += 450;
           pt &= pt - 1;
         }
@@ -330,6 +377,11 @@ int eval(Board &board) {
       case QUEEN: {
         while (pt) {
           points += 800;
+          int sq = __builtin_ctzll(pt);
+          points += 5 * __builtin_popcountll(get_rook_moves(sq, board.all) &
+                                             ~board.occupied[i]);
+          points += 5 * __builtin_popcountll(get_bishop_moves(sq, board.all) &
+                                             ~board.occupied[i]);
           pt &= pt - 1;
         }
         break;
@@ -345,20 +397,86 @@ int eval(Board &board) {
   return points;
 }
 
+const int VALUE[] = {300, 450, 320, 0, 800, 100};
+
+bool better(const Move &a, const Move &b) { return a.score > b.score; }
+
+void order_moves(Board &board, MoveList &list) {
+  Color them = opposite(board.whoseTurn);
+  for (int i = 0; i < list.count; i++) {
+    Move &move = list.moves[i];
+    for (int p = 0; p < 6; p++) {
+      if ((board.pieces[them][p] >> move.to) & 1) {
+        move.score = 10 * VALUE[p] - VALUE[move.piece];
+      }
+    }
+  }
+  std::sort(list.moves, list.moves + list.count, better);
+}
+
+int quiesce(Board &board, int alpha, int beta) {
+  Color us = board.whoseTurn;
+
+  int best = eval(board);
+  if (is_square_attacked(
+          board, __builtin_ctzll(board.pieces[opposite(us)][KING]), us)) {
+    return 100000;
+  }
+  if (best >= beta) {
+    return best;
+  }
+  if (best >= alpha) {
+    alpha = best;
+  }
+  MoveList list;
+  fill_all_moves(board, list);
+  order_moves(board, list);
+
+  for (int i = 0; i < list.count; i++) {
+    if (list.moves[i].score == 0) {
+      continue;
+    }
+    Board temp_board = board;
+    make_move(temp_board, list.moves[i].from, list.moves[i].to,
+              list.moves[i].piece, list.moves[i].promo);
+    if (is_square_attacked(temp_board,
+                           __builtin_ctzll(temp_board.pieces[us][KING]),
+                           opposite(us))) {
+      continue;
+    }
+    int score = -quiesce(temp_board, -beta, -alpha);
+    if (score > best) {
+      best = score;
+    }
+    if (best > alpha) {
+      alpha = best;
+    }
+    if (alpha >= beta) {
+      break;
+    }
+  }
+  return best;
+}
+
 int search(Board &board, int depth, int alpha, int beta) {
   Color us = board.whoseTurn;
+  if (depth >= 4 && seen_before(board))
+    return 0;
+
   if (is_square_attacked(
           board, __builtin_ctzll(board.pieces[opposite(us)][KING]), us)) {
     return 100000;
   }
 
   if (depth == 0) {
-    return eval(board);
+    return (quiesce(board, alpha, beta));
   }
 
   MoveList list;
   int best = -1000000;
   fill_all_moves(board, list);
+  order_moves(board, list);
+
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
     make_move(temp_board, list.moves[i].from, list.moves[i].to,
@@ -379,19 +497,49 @@ int search(Board &board, int depth, int alpha, int beta) {
       break;
     }
   }
+  if (best == -1000000) {
+    bool in_check = is_square_attacked(
+        board, __builtin_ctzll(board.pieces[us][KING]), opposite(us));
+    return in_check ? -(900000 + depth) : 0;
+  }
   return best;
 }
+bool has_legal_move(Board &board) {
+  MoveList list;
+  fill_all_moves(board, list);
+  Color us = board.whoseTurn;
+  for (int i = 0; i < list.count; i++) {
+    Board temp_board = board;
 
+    make_move(temp_board, list.moves[i].from, list.moves[i].to,
+              list.moves[i].piece);
+    int sq = __builtin_ctzll(temp_board.pieces[us][KING]);
+    if (!is_square_attacked(temp_board, sq, opposite(us))) {
+      return true;
+    }
+  }
+  return false;
+}
 Move find_best_move(Board &board, int depth) {
-  Move best_move;
+  auto start = std::chrono::steady_clock::now();
+  Color us = board.whoseTurn;
+
+  Move best_move = {-1, -1, PAWN};
   float best = -INFINITY;
   MoveList list;
   int alpha = -1000000, beta = 1000000;
   fill_all_moves(board, list);
+  order_moves(board, list);
+
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
     make_move(temp_board, list.moves[i].from, list.moves[i].to,
               list.moves[i].piece, list.moves[i].promo);
+    if (is_square_attacked(temp_board,
+                           __builtin_ctzll(temp_board.pieces[us][KING]),
+                           opposite(us))) {
+      continue;
+    }
     int score = -search(temp_board, depth - 1, -beta, -alpha);
     if (score > best) {
       best = score;
@@ -401,5 +549,24 @@ Move find_best_move(Board &board, int depth) {
       alpha = score;
     }
   }
+  std::chrono::duration<double> passed =
+      std::chrono::steady_clock::now() - start;
+  std::cout << "finished depth: " << depth << " with time: " << passed.count()
+            << std::endl;
+
   return best_move;
+}
+
+std::string game_result(Board &board) {
+  std::string mate = "";
+  Color us = board.whoseTurn;
+  int us_king = __builtin_ctzll(board.pieces[us][KING]);
+
+  if (!has_legal_move(board)) {
+    if (is_square_attacked(board, us_king, opposite(us))) {
+      return (mate + (us == WHITE ? "0-1" : "1-0"));
+    }
+  }
+  std::string unfinished = " *";
+  return unfinished;
 }

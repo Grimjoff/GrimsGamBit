@@ -92,7 +92,28 @@ inline constexpr std::array<std::array<uint64_t, 64>, 2> PAWN_ATTACKS = []() {
   }
   return table;
 }();
-
+inline constexpr std::array<std::array<uint64_t, 64>, 2> PASSED_MASK = []() {
+  std::array<std::array<uint64_t, 64>, 2> table{};
+  Bitboard temp = 0ULL;
+  for (int c = 0; c < 2; c++) {
+    int sign = c == 0 ? 1 : -1;
+    for (int sq = 0; sq < 64; sq++) {
+      temp = 0ULL;
+      for (int i = 1; i < 7; i++) {
+        int target = (sq + sign * 8 * i);
+        if (target >= 0 && target <= 63) {
+          temp |= (1ULL << target);
+          if (target % 8 > 0)
+            temp |= (1ULL << (target - 1));
+          if (target % 8 < 7)
+            temp |= (1ULL << (target + 1));
+        }
+      }
+      table[c][sq] = temp;
+    }
+  }
+  return table;
+}();
 inline constexpr std::array<uint64_t, 64> ROOK_LINES = []() {
   std::array<uint64_t, 64> table{};
   for (int sq = 0; sq < 64; sq++) {

@@ -1,5 +1,7 @@
 #include "board.h"
-
+#include "attacks.hpp"
+#include "movegen.h"
+#include <string>
 std::string convertbb(int sq) {
   char file = 'a' + sq % 8;
   int rank = 8 - sq / 8;
@@ -131,4 +133,96 @@ Move make_move_wrapper(std::string input) {
   int to = convertTObb(input.substr(3, 4));
   move = {from, to, piece};
   return move;
+}
+
+std::string getSymbol(Piece p) {
+  std::string piece = "";
+  switch (p) {
+  case ROOK:
+    piece = 'R';
+    break;
+  case KNIGHT:
+    piece = 'N';
+    break;
+  case KING:
+    piece = 'K';
+    break;
+  case QUEEN:
+    piece = 'Q';
+    break;
+  case BISHOP:
+    piece = 'B';
+    break;
+  case PAWN:
+    break;
+  }
+  return piece;
+}
+
+std::string get_overlap(Board &board, Move move) {
+  Color us = board.whoseTurn;
+  bool overlap = false, same_col = false, same_row = false;
+  MoveList list;
+  fill_all_moves(board, list);
+
+  for (int i = 0; i < list.count; i++) {
+    Move &m = list.moves[i];
+    if (m.piece != move.piece || m.to != move.to || m.from == move.from)
+      continue;
+    Board temp_board = board;
+    make_move(temp_board, m.from, m.to, m.piece);
+    if (is_square_attacked(temp_board,
+                           __builtin_ctzll(temp_board.pieces[us][KING]),
+                           opposite(us))) {
+      continue;
+    }
+    overlap = true;
+    if (m.from % 8 == move.from % 8)
+      same_col = true;
+    if (m.from / 8 == move.from / 8)
+      same_row = true;
+  }
+
+  std::string from = convertbb(move.from);
+  if (!overlap)
+    return "";
+  if (!same_col)
+    return from.substr(0, 1); // Nbd2
+  if (!same_row)
+    return from.substr(1, 1); // R1e2
+  return from;                // Qh4e1
+}
+std::string unwrap_move(Board &board, Move move) {
+  Color us = board.whoseTurn;
+  bool isCapture = false;
+  Piece piece = move.piece;
+  // normal capture
+  if ((board.occupied[!us] >> move.to) & 1) {
+    isCapture = true;
+  }
+  // en passant capture
+  if (piece == PAWN && move.from % 8 != move.to % 8)
+    isCapture = true;
+
+  std::string pieceWritten = getSymbol(piece);
+
+  if (piece == KING) {
+    if (move.to - move.from == 2) {
+      return "O-O ";
+    }
+    if (move.to - move.from == -2) {
+      return "O-O-O ";
+    }
+  }
+  if (piece == PAWN && isCapture) {
+    pieceWritten = convertbb(move.from).substr(0, 1);
+  }
+
+  if (piece == KNIGHT || piece == ROOK || piece == QUEEN) {
+    if (piece != PAWN && piece != KING) {
+      pieceWritten += get_overlap(board, move);
+    }
+  }
+  return (pieceWritten + (isCapture ? "x" : "") + convertbb(move.to) +
+          (move.promo != PAWN ? "=" + getSymbol(move.promo) : "") + " ");
 }

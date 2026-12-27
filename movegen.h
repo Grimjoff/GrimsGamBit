@@ -9,6 +9,8 @@ struct MoveList {
 
   inline void add(Move m) { moves[count++] = m; }
 };
+extern std::vector<Board> history;
+
 void move_rc(const Board &board, Bitboard pt, Color us, MoveList &list);
 void move_dg(const Board &board, Bitboard pt, Color us, MoveList &list);
 void move_k(const Board &board, Bitboard pt, Color us, MoveList &list);
@@ -22,3 +24,6 @@ Move find_best_move(Board &board, int depth);
 int eval(Board &board);
 bool same_row_square(int a, int b);
 int get_total_piece_amount(Board &board);
+std::string game_result(Board &board);
+void fill_all_moves(Board &board, MoveList &list);
+bool is_square_attacked(const Board &board, int sq, Color by);

@@ -12,6 +12,7 @@ struct Move {
   int to;
   Piece piece;
   Piece promo = PAWN;
+  int score = 0;
 };
 struct Board {
   Bitboard pieces[2][6]{};
@@ -31,3 +32,4 @@ void print_bb(Bitboard board);
 void print_best_move(Move move);
 Move make_move_wrapper(std::string input);
 int convertTObb(std::string input);
+std::string unwrap_move(Board &board, Move move);
