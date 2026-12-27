@@ -226,3 +226,24 @@ std::string unwrap_move(Board &board, Move move) {
   return (pieceWritten + (isCapture ? "x" : "") + convertbb(move.to) +
           (move.promo != PAWN ? "=" + getSymbol(move.promo) : "") + " ");
 }
+
+std::string move_to_uci(Move move) {
+  std::string s = convertbb(move.from) + convertbb(move.to);
+  switch (move.promo) {
+  case QUEEN:
+    s += 'q';
+    break;
+  case ROOK:
+    s += 'r';
+    break;
+  case BISHOP:
+    s += 'b';
+    break;
+  case KNIGHT:
+    s += 'n';
+    break;
+  default:
+    break;
+  }
+  return s;
+}

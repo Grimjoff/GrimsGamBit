@@ -33,3 +33,4 @@ void print_best_move(Move move);
 Move make_move_wrapper(std::string input);
 int convertTObb(std::string input);
 std::string unwrap_move(Board &board, Move move);
+std::string move_to_uci(Move move);
