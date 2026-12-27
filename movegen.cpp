@@ -529,12 +529,12 @@ Move find_best_move(Board &board, int max_depth) {
   Color us = board.whoseTurn;
   double timeLimit = 1;
   Move best_move = {-1, -1, PAWN};
-  float best = -INFINITY;
   MoveList list;
   fill_all_moves(board, list);
   order_moves(board, list);
   for (int depth = 1; depth <= max_depth; depth++) {
     int alpha = -1000000, beta = 1000000;
+    float best = -INFINITY;
 
     // Move best move to front of list -> start with best move in depth 5 when
     // looking at depth 6 to save time
@@ -568,7 +568,7 @@ Move find_best_move(Board &board, int max_depth) {
     std::chrono::duration<double> passed =
         std::chrono::steady_clock::now() - start;
     if (passed.count() > timeLimit) {
-      std::cout << "finished at depth: " << depth << std::endl;
+      std::cout << "info depth " << depth << " score cp " << best << std::endl;
       break;
     }
   }
