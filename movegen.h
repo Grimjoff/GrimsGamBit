@@ -25,5 +25,6 @@ int eval(Board &board);
 bool same_row_square(int a, int b);
 int get_total_piece_amount(Board &board);
 std::string game_result(Board &board);
+bool has_legal_move(Board &board);
 void fill_all_moves(Board &board, MoveList &list);
 bool is_square_attacked(const Board &board, int sq, Color by);
