@@ -422,7 +422,7 @@ void order_moves(Board &board, MoveList &list) {
 std::chrono::steady_clock::time_point search_start;
 bool stop_search = false;
 uint64_t nodes = 0;
-double time_limit = 3;
+double time_limit = 0.05;
 
 bool time_up() {
   nodes++;

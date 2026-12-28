@@ -105,7 +105,9 @@ void play_human(Board &board, int depth, std::string fen_setup, bool log) {
   std::cout << "Game over: " << result << std::endl;
 }
 
-int main() {
+int main(int argc, char **argv) {
+  if (argc > 1 && std::string(argv[1]) == "random")
+    random_moves = 8;
   get_magic_numbers(false); // rooks
   get_magic_numbers(true);  // bishops
   uci_loop();

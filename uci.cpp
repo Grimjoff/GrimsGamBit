@@ -1,6 +1,30 @@
 #include "board.h"
 #include "movegen.h"
+#include <random>
 #include <sstream>
+
+int random_moves = 0;
+
+Move random_move(Board &board) {
+
+  static std::mt19937 gen(std::random_device{}());
+  MoveList list, legal;
+  fill_all_moves(board, list);
+  Color us = board.whoseTurn;
+  for (int i = 0; i < list.count; i++) {
+    Move m = list.moves[i];
+    Board temp_board = board;
+    make_move(temp_board, m.from, m.to, m.piece, m.promo);
+    int sq = __builtin_ctzll(temp_board.pieces[us][KING]);
+    if (!is_square_attacked(temp_board, sq, opposite(us))) {
+      legal.add(m);
+    }
+  }
+  if (legal.count == 0) {
+    return {-1, -1, PAWN};
+  }
+  return legal.moves[gen() % legal.count];
+}
 
 void set_position(Board &board, std::istringstream &ss) {
   board = Board(); // empty board
@@ -80,7 +104,12 @@ void uci_loop() {
     } else if (cmd == "position") {
       set_position(board, ss);
     } else if (cmd == "go") {
-      Move best_move = find_best_move(board, 30);
+      Move best_move;
+      if ((int)history.size() <= random_moves) {
+        best_move = random_move(board);
+      } else {
+        best_move = find_best_move(board, 30);
+      }
       std::string moveStr = move_to_uci(best_move);
       if (best_move.from == -1) {
         std::cout << "bestmove 0000" << std::endl;
