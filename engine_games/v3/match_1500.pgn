@@ -1,0 +1,422 @@
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "1"]
+[White "SF1500"]
+[Black "GrimsGamBit"]
+[Result "0-1"]
+[EngineWhiteName "Stockfish 19"]
+[EngineWhiteAuthor "the Stockfish developers (see AUTHORS file)"]
+[EngineBlackName "GrimsGamBit"]
+[EngineBlackAuthor "Grimjoff"]
+[SetUp "1"]
+[FEN "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"]
+[GameDuration "00:01:33"]
+[GameStartTime "2026-12-28T02:11:26 +0100"]
+[GameEndTime "2026-12-28T02:13:00 +0100"]
+[PlyCount "32"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "C50"]
+[Opening "Italian Game: Giuoco Piano"]
+
+4. a3 {0.00/21 3.000s} d6 {-0.30/6 3.000s} 5. d3 {0.00/22 3.000s}
+Nf6 {-0.15/6 3.000s} 6. Nbd2 {-0.04/20 3.001s} O-O {+0.30/6 3.000s}
+7. b4 {0.00/20 3.000s} Bb6 {+0.30/7 3.000s} 8. h3 {-0.14/18 3.000s}
+d5 {+0.25/6 3.000s} 9. Bxd5 {-0.30/20 3.001s} Nxd5 {+0.50/8 3.000s}
+10. b5 {0.00/19 3.000s} Nc3 {+4.95/8 3.000s} 11. Nc4 {-9.03/15 2.999s}
+Nxd1 {+6.45/8 3.000s} 12. bxc6 {-8.82/16 3.000s} Nc3 {+6.45/8 3.000s}
+13. Rg1 {0.00/14 2.999s} f5 {+7.65/8 3.000s} 14. Bg5 {-9.68/15 3.000s}
+Qe8 {+8.00/8 3.000s} 15. Bd2 {-10.01/15 2.999s} fxe4 {+8.55/8 3.000s}
+16. Nxb6 {-9.89/19 2.999s} axb6 {+8.90/8 3.000s} 17. dxe4 {0.00/17 2.999s}
+Qxc6 {+10.95/8 3.000s} 18. Kf1 {0.00/14 3.000s} Qc4+ {+9000.05/8 3.000s}
+19. Ke1 {-M2/245 0.000s} Qe2# {+9000.07/8 3.000s, Black mates} 0-1
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "2"]
+[White "GrimsGamBit"]
+[Black "SF1500"]
+[Result "1-0"]
+[EngineWhiteName "GrimsGamBit"]
+[EngineWhiteAuthor "Grimjoff"]
+[EngineBlackName "Stockfish 19"]
+[EngineBlackAuthor "the Stockfish developers (see AUTHORS file)"]
+[SetUp "1"]
+[FEN "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"]
+[GameDuration "00:02:12"]
+[GameStartTime "2026-12-28T02:11:26 +0100"]
+[GameEndTime "2026-12-28T02:13:39 +0100"]
+[PlyCount "47"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "C68"]
+[Opening "Ruy Lopez: Exchange Variation, Lutikov Variation"]
+
+4. Bxc6 {0.00/7 3.000s} bxc6 {-0.70/19 3.000s} 5. Nxe5 {+0.45/6 3.000s}
+d5 {-1.47/18 2.999s} 6. Nxc6 {+0.95/7 3.000s} Qh4 {-1.20/18 3.000s}
+7. O-O {+1.00/7 3.000s} Nf6 {-1.23/18 3.000s} 8. exd5 {+2.25/7 3.000s}
+Bd6 {-2.36/18 3.000s} 9. Qe2+ {+2.65/8 3.000s} Kd7 {-2.26/17 3.000s}
+10. Ne5+ {+2.75/8 3.000s} Ke7 {-9.66/14 3.000s} 11. Ng6+ {+10.45/8 3.000s}
+Kd8 {-9.91/14 2.999s} 12. Nxh4 {+10.65/7 3.000s} Bg4 {-9.62/14 3.000s}
+13. Qc4 {+11.10/7 3.000s} Bd7 {-9.88/15 3.000s} 14. Nc3 {+11.45/7 3.000s}
+Ng4 {-9.78/13 3.001s} 15. Nf3 {+11.80/7 3.000s} c5 {0.00/13 2.999s}
+16. dxc6 {+13.35/7 3.000s} f6 {0.00/14 3.001s} 17. cxd7 {+17.25/7 3.000s}
+Nxh2 {-14.45/16 3.002s} 18. Nxh2 {+18.00/7 3.000s} Kxd7 {-14.24/15 2.999s}
+19. Qf7+ {+18.45/7 3.000s} Kd8 {-15.13/19 2.999s} 20. Qxg7 {+19.05/8 3.000s}
+Bxh2+ {-16.66/14 3.001s} 21. Kxh2 {+20.05/9 3.000s} Rc8 {-19.95/15 2.999s}
+22. Qxh8+ {+24.65/8 3.000s} Ke7 {-M10/33 2.999s} 23. Qxc8 {+29.75/9 3.000s}
+h5 {-M8/72 2.999s} 24. Qb7+ {+9000.01/8 3.000s} Kf8 {-M6/245 0.218s}
+25. Qd7 {+9000.03/8 3.000s} h4 {-M4/245 0.013s} 26. Re1 {+9000.05/8 3.000s}
+Kg8 {-M2/245 0.001s} 27. Re8# {+9000.07/8 3.000s, White mates} 1-0
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "1"]
+[White "GrimsGamBit"]
+[Black "SF1500"]
+[Result "1-0"]
+[EngineWhiteName "GrimsGamBit"]
+[EngineWhiteAuthor "Grimjoff"]
+[EngineBlackName "Stockfish 19"]
+[EngineBlackAuthor "the Stockfish developers (see AUTHORS file)"]
+[SetUp "1"]
+[FEN "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4"]
+[GameDuration "00:02:30"]
+[GameStartTime "2026-12-28T02:11:26 +0100"]
+[GameEndTime "2026-12-28T02:13:57 +0100"]
+[PlyCount "51"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "C53"]
+[Opening "Italian Game: Classical Variation"]
+
+4. c3 {+0.20/6 3.000s} Bb6 {-0.51/19 2.999s} 5. d4 {+0.70/6 3.000s}
+Nf6 {0.00/17 3.000s} 6. Nxe5 {+0.75/7 3.000s} O-O {-1.82/17 3.000s}
+7. Qf3 {+1.25/6 3.000s} d5 {-0.55/18 3.000s} 8. exd5 {+1.05/8 3.000s}
+Nxe5 {+0.28/16 2.999s} 9. dxe5 {+0.95/8 3.000s} Qe8 {0.00/17 3.001s}
+10. Qe2 {+1.90/7 3.000s} Ng4 {-1.87/16 3.000s} 11. f4 {+2.10/7 3.000s}
+Bf5 {0.00/12 3.000s} 12. h3 {+2.10/7 3.000s} Nf2 {-5.15/16 3.000s}
+13. Rh2 {+2.30/7 3.000s} h5 {-5.94/14 2.999s} 14. Qxh5 {+2.70/7 3.000s}
+Bd3 {-0.99/15 2.999s} 15. Nd2 {+2.95/7 3.000s} Bxc4 {-0.84/16 3.000s}
+16. Nxc4 {+2.10/7 3.000s} Nd3+ {-1.09/17 3.001s} 17. Kf1 {+2.00/8 3.000s}
+Qb5 {-1.09/18 2.999s} 18. b3 {+1.95/8 3.000s} Rad8 {-0.94/18 2.999s}
+19. Ba3 {+2.15/8 3.000s} Nxf4 {+0.15/17 2.999s} 20. Qf3 {+2.30/8 3.000s}
+Nxd5 {+0.26/19 3.001s} 21. Bxf8 {+1.10/7 3.000s} Ne3+ {+5.44/16 3.000s}
+22. Ke1 {+1.00/8 3.000s} Nxc4 {+6.04/18 2.999s} 23. Bxg7 {+1.35/8 3.000s}
+Qc5 {+2.01/20 3.001s} 24. Rh1 {+1.70/8 3.000s} Nd2 {+8.56/19 3.000s}
+25. Qf6 {+1.95/7 3.000s} Rd5 {0.00/23 3.001s} 26. Bh6 {+5.60/7 3.000s}
+Nf3+ {-7.48/18 3.001s} 27. Qxf3 {+5.70/7 3.000s} a6 {0.00/14 2.999s}
+28. Qg3+ {+9000.06/9 3.000s} Kh7 {-M2/245 0.000s}
+29. Qg7# {+9000.09/10 3.000s, White mates} 1-0
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "2"]
+[White "SF1500"]
+[Black "GrimsGamBit"]
+[Result "0-1"]
+[EngineWhiteName "Stockfish 19"]
+[EngineWhiteAuthor "the Stockfish developers (see AUTHORS file)"]
+[EngineBlackName "GrimsGamBit"]
+[EngineBlackAuthor "Grimjoff"]
+[SetUp "1"]
+[FEN "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4"]
+[GameDuration "00:02:48"]
+[GameStartTime "2026-12-28T02:13:00 +0100"]
+[GameEndTime "2026-12-28T02:15:48 +0100"]
+[PlyCount "58"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "C70"]
+[Opening "Ruy Lopez: Morphy Defense"]
+
+4. Bc4 {+0.06/18 2.999s} Nf6 {+0.10/6 3.000s} 5. Nc3 {0.00/18 2.999s}
+Nxe4 {+0.55/7 3.000s} 6. O-O {-0.50/16 3.000s} f5 {+0.60/7 3.000s}
+7. Nd5 {+0.83/17 2.999s} b5 {+0.95/6 3.000s} 8. d3 {+0.13/17 2.999s}
+Nf6 {+0.75/8 3.000s} 9. Nxf6+ {+1.87/17 3.000s} gxf6 {+0.65/8 3.000s}
+10. Bd5 {+4.58/19 3.000s} Qe7 {+0.65/6 3.000s} 11. d4 {+3.49/19 2.999s}
+Rb8 {+0.15/7 3.000s} 12. a4 {0.00/18 3.000s} Qd6 {+0.35/8 3.000s}
+13. Bb3 {0.00/18 3.000s} Nxd4 {+0.75/8 3.000s} 14. Nh4 {-2.74/18 3.000s}
+h5 {+1.95/7 3.000s} 15. Qd3 {-3.46/16 3.000s} e4 {+2.25/7 3.000s}
+16. Re1 {-0.47/16 3.000s} bxa4 {+2.25/7 3.000s} 17. Ba2 {0.00/15 3.000s}
+Qe5 {+3.05/6 3.000s} 18. Qd2 {0.00/15 3.000s} Bh6 {+3.35/6 3.000s}
+19. Qc3 {-1.77/18 3.000s} Bxc1 {+3.80/8 3.000s} 20. Raxc1 {-2.58/18 3.000s}
+Rxb2 {+3.65/7 3.000s} 21. Qc4 {-3.04/20 3.001s} d5 {+3.65/7 3.000s}
+22. Qxd5 {-5.95/18 2.999s} Qxd5 {+4.25/8 3.000s} 23. Bxd5 {-6.17/17 3.001s}
+a3 {+4.25/7 3.000s} 24. Nxf5 {0.00/14 2.999s} Bxf5 {+4.25/9 3.000s}
+25. c3 {0.00/15 3.000s} Ne2+ {+6.40/9 3.000s} 26. Kh1 {-9.40/20 2.999s}
+Nxc1 {+8.75/9 3.000s} 27. f3 {0.00/18 3.000s} a2 {+11.85/8 3.000s}
+28. Bc6+ {0.00/17 2.999s} Kf8 {+15.00/8 3.000s} 29. Rf1 {0.00/16 3.000s}
+a1=Q {+17.50/8 3.000s} 30. g3 {-16.17/14 3.000s} Qa2 {+9000.01/8 3.000s}
+31. Bd5 {-M6/245 0.061s} Rxh2+ {+9000.05/8 3.000s} 32. Kg1 {-M2/245 0.001s}
+Qg2# {+9000.08/9 3.000s, Black mates} 0-1
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "3"]
+[White "SF1500"]
+[Black "GrimsGamBit"]
+[Result "0-1"]
+[EngineWhiteName "Stockfish 19"]
+[EngineWhiteAuthor "the Stockfish developers (see AUTHORS file)"]
+[EngineBlackName "GrimsGamBit"]
+[EngineBlackAuthor "Grimjoff"]
+[SetUp "1"]
+[FEN "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4"]
+[GameDuration "00:03:06"]
+[GameStartTime "2026-12-28T02:13:57 +0100"]
+[GameEndTime "2026-12-28T02:17:03 +0100"]
+[PlyCount "64"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "D35"]
+[Opening "Queen's Gambit Declined: Normal Defense"]
+
+4. Bd2 {0.00/20 3.000s} dxc4 {+0.20/7 3.000s} 5. Nf3 {-0.19/18 3.000s}
+c6 {+0.45/6 3.000s} 6. e3 {-0.28/19 3.000s} b5 {+0.70/6 3.000s}
+7. Be2 {-1.10/18 3.001s} Bb4 {+0.70/6 3.000s} 8. a4 {-0.42/17 2.999s}
+Bxc3 {+0.65/7 3.000s} 9. Bxc3 {-0.34/19 3.000s} Qd6 {+0.55/7 3.000s}
+10. Qc2 {0.00/18 2.999s} O-O {+0.35/6 3.000s} 11. h4 {0.00/16 2.999s}
+Nbd7 {+0.70/6 3.000s} 12. Ba5 {-0.19/17 3.000s} Bb7 {+0.65/6 3.000s}
+13. b3 {-0.25/18 2.999s} cxb3 {+0.50/7 3.000s} 14. Qxb3 {-0.20/19 2.999s}
+a6 {+0.50/7 3.000s} 15. axb5 {-0.13/18 2.999s} axb5 {+0.55/6 3.000s}
+16. Qb2 {-0.16/17 3.000s} Nd5 {+0.90/5 3.000s} 17. O-O {-0.18/17 3.000s}
+f5 {+0.75/6 3.000s} 18. Rfd1 {0.00/18 3.000s} N7b6 {+0.90/6 3.000s}
+19. Rdc1 {0.00/18 3.000s} Na4 {+0.90/6 3.000s} 20. Rxa4 {-2.43/18 3.000s}
+bxa4 {+0.35/8 3.000s} 21. Qxb7 {-3.66/17 3.000s} Rxa5 {+0.65/7 3.000s}
+22. Ne5 {-3.69/19 3.000s} Qe7 {+1.25/7 3.000s} 23. Qxe7 {-4.08/18 3.000s}
+Nxe7 {+1.30/9 3.000s} 24. Nxc6 {0.00/18 3.000s} Nxc6 {+2.40/9 3.000s}
+25. Rxc6 {-6.32/18 3.000s} a3 {+2.40/7 3.000s} 26. Bf3 {0.00/14 3.000s}
+a2 {+5.65/7 3.000s} 27. Rc1 {-7.99/15 2.999s} Rb5 {+7.00/7 3.000s}
+28. Rd1 {0.00/13 3.000s} Rb1 {+9.05/8 3.000s} 29. g3 {-12.15/15 3.000s}
+Rxd1+ {+12.65/9 3.000s} 30. Kg2 {-M14/33 3.000s} Rd2 {+14.10/8 3.000s}
+31. Bd5 {-M12/48 3.000s} exd5 {+18.90/9 3.000s} 32. e4 {-M10/67 2.999s}
+fxe4 {+22.20/9 3.000s} 33. Kh3 {-M8/97 2.999s} h5 {+9000.02/9 3.000s}
+34. f4 {-M6/245 0.024s} a1=R {+9000.06/9 3.000s} 35. g4 {-M2/245 0.001s}
+Ra3# {+9000.07/8 3.000s, Black mates} 0-1
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "3"]
+[White "GrimsGamBit"]
+[Black "SF1500"]
+[Result "1-0"]
+[EngineWhiteName "GrimsGamBit"]
+[EngineWhiteAuthor "Grimjoff"]
+[EngineBlackName "Stockfish 19"]
+[EngineBlackAuthor "the Stockfish developers (see AUTHORS file)"]
+[SetUp "1"]
+[FEN "rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4"]
+[GameDuration "00:03:41"]
+[GameStartTime "2026-12-28T02:13:39 +0100"]
+[GameEndTime "2026-12-28T02:17:20 +0100"]
+[PlyCount "77"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "D35"]
+[Opening "Queen's Gambit Declined: Harrwitz Attack"]
+
+4. Bf4 {+0.35/7 3.000s} dxc4 {-0.24/17 3.000s} 5. e3 {+0.50/7 3.000s}
+Nd5 {-0.11/19 2.999s} 6. Bxc4 {+0.60/7 3.000s} Bb4 {-0.24/18 3.001s}
+7. Ne2 {+0.80/7 3.000s} a5 {0.00/17 3.000s} 8. O-O {+1.15/7 3.000s}
+c6 {-1.24/19 2.999s} 9. a3 {+1.10/7 3.000s} Nxf4 {-0.98/18 3.000s}
+10. Nxf4 {+1.15/7 3.000s} Be7 {-0.54/18 3.000s} 11. Qh5 {+1.40/5 3.000s}
+O-O {-0.41/17 2.999s} 12. g3 {+0.90/6 3.000s} b5 {-0.28/17 2.999s}
+13. Bb3 {+0.80/6 3.000s} Nd7 {-0.01/18 3.001s} 14. Qg4 {+0.80/6 3.000s}
+e5 {+1.56/17 3.000s} 15. Ne6 {+1.05/7 3.000s} fxe6 {+5.51/18 3.000s}
+16. Qxe6+ {+0.30/7 3.000s} Kh8 {+5.41/20 3.001s} 17. Qxc6 {+0.20/7 3.000s}
+Nb6 {0.00/17 3.000s} 18. dxe5 {+0.95/7 3.000s} a4 {0.00/16 2.999s}
+19. Be6 {+1.20/7 3.000s} Bxe6 {+0.95/18 2.999s} 20. Qxe6 {+0.90/7 3.000s}
+Qd7 {0.00/17 2.999s} 21. Qxb6 {+3.65/8 3.000s} b4 {0.00/17 2.999s}
+22. axb4 {+4.10/7 3.000s} Rfb8 {-6.88/18 3.000s} 23. Rxa4 {+4.90/9 3.000s}
+Rxb6 {0.00/14 3.001s} 24. Rxa8+ {+6.35/9 3.000s} Bd8 {-9.26/21 3.000s}
+25. Rd1 {+9.40/9 3.000s} Qxd1+ {-9.47/19 3.000s} 26. Nxd1 {+9.70/11 3.000s}
+Kg8 {-8.78/20 2.999s} 27. Rxd8+ {+9.75/9 3.000s} Kf7 {-8.97/23 3.000s}
+28. Rd4 {+9.60/8 3.000s} Kg8 {0.00/15 2.999s} 29. Nc3 {+10.05/9 3.000s}
+h6 {0.00/16 2.999s} 30. Rd8+ {+10.05/8 3.000s} Kf7 {-9.59/20 2.999s}
+31. b5 {+10.25/9 3.000s} Ke7 {0.00/16 2.999s} 32. Ra8 {+10.50/9 3.000s}
+Kf7 {-9.93/19 3.000s} 33. f4 {+10.35/8 3.000s} Re6 {-11.87/14 3.001s}
+34. Nd5 {+10.55/8 3.000s} Rxe5 {0.00/18 3.000s} 35. fxe5 {+18.90/9 3.000s}
+g5 {-M16/29 2.999s} 36. b6 {+19.30/8 3.000s} Ke6 {-M14/53 2.999s}
+37. Nc3 {+20.15/9 3.000s} Kxe5 {-M10/63 2.999s} 38. b7 {+20.60/9 3.000s}
+Kf6 {-M8/245 2.335s} 39. Ra6+ {+9000.01/8 3.000s} Kg7 {-M6/245 0.125s}
+40. b8=Q {+9000.03/8 3.000s} Kf7 {-M4/245 0.008s} 41. Qb7+ {+9000.05/8 3.000s}
+Ke8 {-M2/245 0.001s} 42. Ra8# {+9000.07/8 3.000s, White mates} 1-0
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "4"]
+[White "GrimsGamBit"]
+[Black "SF1500"]
+[Result "1-0"]
+[EngineWhiteName "GrimsGamBit"]
+[EngineWhiteAuthor "Grimjoff"]
+[EngineBlackName "Stockfish 19"]
+[EngineBlackAuthor "the Stockfish developers (see AUTHORS file)"]
+[SetUp "1"]
+[FEN "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6"]
+[GameDuration "00:02:05"]
+[GameStartTime "2026-12-28T02:15:48 +0100"]
+[GameEndTime "2026-12-28T02:17:53 +0100"]
+[PlyCount "43"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation"]
+
+6. Nb3 {+0.30/6 3.000s} Qc7 {0.00/17 3.001s} 7. Be3 {+0.40/6 3.000s}
+Nbd7 {-0.44/18 3.000s} 8. f4 {+0.55/6 3.000s} h5 {0.00/17 2.999s}
+9. g3 {+0.65/6 3.000s} b5 {+0.04/18 3.000s} 10. a4 {+1.05/6 3.000s}
+bxa4 {-0.21/17 2.999s} 11. Rxa4 {+1.05/7 3.000s} Bb7 {0.00/15 3.000s}
+12. Rc4 {+1.15/6 3.000s} Qd8 {-0.96/17 3.000s} 13. Bh3 {+1.10/6 3.000s}
+Rc8 {0.00/15 3.001s} 14. Rb4 {+1.20/7 3.000s} Qc7 {-1.23/15 2.999s}
+15. O-O {+1.30/5 3.000s} g6 {-1.56/16 3.000s} 16. f5 {+1.35/5 3.000s}
+Bh6 {-0.25/16 2.999s} 17. Bxh6 {+1.45/7 3.000s} Rxh6 {-0.49/19 3.001s}
+18. Qd2 {+1.35/7 3.000s} a5 {0.00/18 3.000s} 19. Rxb7 {+3.65/7 3.000s}
+Nxe4 {0.00/18 3.000s} 20. Rxc7 {+11.00/8 3.000s} Rxc7 {-12.85/19 2.999s}
+21. Nxe4 {+11.15/8 3.000s} Rxc2 {0.00/14 3.000s} 22. Qxc2 {+14.90/7 3.000s}
+e6 {0.00/23 2.999s} 23. Nxd6+ {+17.40/7 3.000s} Kd8 {-M8/43 2.999s}
+24. Nxf7+ {+20.90/7 3.000s} Ke7 {-M10/68 2.999s} 25. fxe6 {+23.75/7 3.000s}
+h4 {-M8/245 2.566s} 26. Qc8 {+9000.03/8 3.000s} Ne5 {-M4/245 0.003s}
+27. Qd8# {+9000.07/8 3.000s, White mates} 1-0
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "4"]
+[White "SF1500"]
+[Black "GrimsGamBit"]
+[Result "0-1"]
+[EngineWhiteName "Stockfish 19"]
+[EngineWhiteAuthor "the Stockfish developers (see AUTHORS file)"]
+[EngineBlackName "GrimsGamBit"]
+[EngineBlackAuthor "Grimjoff"]
+[SetUp "1"]
+[FEN "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R w KQkq - 0 6"]
+[GameDuration "00:03:07"]
+[GameStartTime "2026-12-28T02:17:03 +0100"]
+[GameEndTime "2026-12-28T02:20:10 +0100"]
+[PlyCount "66"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "B90"]
+[Opening "Sicilian Defense: Najdorf Variation, English Attack"]
+
+6. Be3 {+0.20/16 3.000s} e5 {-0.45/6 3.000s} 7. Nf5 {-0.31/17 2.999s}
+d5 {+0.55/7 3.000s} 8. Bg5 {-0.75/17 3.001s} d4 {+0.70/8 3.000s}
+9. Ne2 {-0.77/16 2.999s} Qa5+ {+1.45/8 3.000s} 10. Bd2 {-1.27/16 3.000s}
+Qb6 {+1.35/7 3.000s} 11. f3 {-2.26/17 3.000s} g6 {+1.45/7 3.000s}
+12. Nh6 {-1.97/18 2.999s} Qxb2 {+1.55/7 3.000s} 13. Qb1 {-2.03/18 2.999s}
+Qxb1+ {+1.55/7 3.000s} 14. Rxb1 {-1.77/19 3.001s} b5 {+1.50/7 3.000s}
+15. h4 {-2.56/18 3.000s} Be6 {+1.90/7 3.000s} 16. Ra1 {0.00/17 3.001s}
+Nc6 {+2.10/7 3.000s} 17. a4 {0.00/17 3.000s} bxa4 {+1.95/7 3.000s}
+18. g4 {-2.69/18 3.001s} a3 {+3.25/7 3.000s} 19. Nc1 {-4.86/19 3.001s}
+Nb4 {+3.15/6 3.000s} 20. Kd1 {-3.53/19 3.000s} Nc6 {+3.10/7 3.000s}
+21. Nb3 {0.00/18 3.001s} Rb8 {+3.20/7 3.000s} 22. Rh2 {0.00/17 3.000s}
+Bxb3 {+4.10/7 3.000s} 23. cxb3 {-4.99/20 3.001s} Rxb3 {+3.75/8 3.000s}
+24. Nxf7 {-5.06/16 2.999s} Rxf3 {+3.75/8 3.000s} 25. Bc4 {-5.97/15 3.000s}
+Nxg4 {+3.80/8 3.000s} 26. Rh1 {-7.17/17 3.001s} Rxf7 {+6.55/8 3.000s}
+27. Bd5 {-7.87/19 3.000s} Nf2+ {+9.50/8 3.000s} 28. Ke1 {-7.06/15 3.000s}
+Nxh1 {+9.40/9 3.000s} 29. Rb1 {-9.45/17 3.000s} Rc7 {+11.90/8 3.000s}
+30. Rb7 {0.00/14 3.000s} a2 {+14.70/9 3.000s} 31. Bc3 {-17.10/19 2.999s}
+dxc3 {+18.85/9 3.000s} 32. Ke2 {-M16/36 2.999s} Rxb7 {+24.05/9 3.000s}
+33. Bxc6+ {-M12/48 2.999s} Kd8 {+26.15/9 3.000s} 34. Bxb7 {-M10/64 2.999s}
+a1=Q {+26.30/8 3.000s} 35. Kd3 {-M8/245 1.360s} Nf2+ {+9000.01/8 3.000s}
+36. Ke2 {-M6/245 0.050s} Bc5 {+9000.03/8 3.000s} 37. Kf3 {-M4/245 0.003s}
+Qh1+ {+9000.05/8 3.000s} 38. Kg3 {-M2/245 0.001s}
+Qh3# {+9000.07/8 3.000s, Black mates} 0-1
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "5"]
+[White "GrimsGamBit"]
+[Black "SF1500"]
+[Result "1-0"]
+[EngineWhiteName "GrimsGamBit"]
+[EngineWhiteAuthor "Grimjoff"]
+[EngineBlackName "Stockfish 19"]
+[EngineBlackAuthor "the Stockfish developers (see AUTHORS file)"]
+[SetUp "1"]
+[FEN "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5"]
+[GameDuration "00:02:54"]
+[GameStartTime "2026-12-28T02:17:20 +0100"]
+[GameEndTime "2026-12-28T02:20:15 +0100"]
+[PlyCount "61"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "B18"]
+[Opening "Caro-Kann Defense: Classical Variation"]
+
+5. Ng3 {+0.35/7 3.000s} Bc8 {-1.17/18 2.999s} 6. Bf4 {+0.30/6 3.000s}
+a5 {-1.04/17 3.001s} 7. c3 {+0.65/6 3.000s} Nf6 {-1.13/18 3.000s}
+8. Bd3 {+0.60/6 3.000s} g6 {0.00/16 3.000s} 9. Nf3 {+0.65/6 3.000s}
+a4 {-1.16/17 3.000s} 10. Bxb8 {+1.20/6 3.000s} Rxb8 {-0.93/19 3.000s}
+11. Qxa4 {+1.15/6 3.000s} Be6 {-0.97/19 3.001s} 12. O-O {+1.30/6 3.000s}
+Bd5 {-0.94/18 2.999s} 13. Qa7 {+1.75/7 3.000s} Ra8 {0.00/20 2.999s}
+14. Qxb7 {+1.60/8 3.000s} Bh6 {0.00/17 2.999s} 15. Rfe1 {+2.45/7 3.000s}
+Rb8 {0.00/17 3.001s} 16. Rxe7+ {+2.40/7 3.000s} Qxe7 {-6.79/21 2.999s}
+17. Qxb8+ {+4.35/8 3.000s} Kd7 {-9.77/21 3.001s} 18. Ne5+ {+8.85/8 3.000s}
+Ke6 {-9.74/14 3.000s} 19. Qxh8 {+9.25/7 3.000s} Qf8 {-9.65/15 3.000s}
+20. Qxf8 {+9.95/8 3.000s} Bxf8 {-9.61/24 3.000s} 21. c4 {+9.95/7 3.000s}
+Be4 {-9.69/14 3.000s} 22. Nxe4 {+11.70/9 3.000s} Ne8 {-10.44/14 3.000s}
+23. Ng5+ {+14.00/8 3.000s} Kf6 {-10.16/17 3.000s} 24. Nxh7+ {+14.35/8 3.000s}
+Kg7 {-11.17/15 3.002s} 25. Nxf8 {+14.60/8 3.000s} Kxf8 {-11.36/15 3.000s}
+26. Re1 {+14.80/8 3.000s} Kg8 {0.00/15 2.999s} 27. Nxg6 {+15.20/7 3.000s}
+Nd6 {-11.52/18 2.999s} 28. Ne7+ {+16.10/8 3.000s} Kh8 {-15.20/22 3.000s}
+29. Nxc6 {+17.20/8 3.000s} f6 {-19.76/22 3.000s} 30. Re7 {+18.55/8 3.000s}
+f5 {-M16/40 2.999s} 31. f3 {+18.80/8 3.000s} Nf7 {0.00/44 2.999s}
+32. Rxf7 {+20.60/8 3.000s} Kg8 {-M8/245 0.450s} 33. Ne5 {+9000.02/9 3.000s}
+f4 {-M6/245 0.004s} 34. Bh7+ {+9000.06/9 3.000s} Kh8 {-M2/245 0.000s}
+35. Ng6# {+9000.08/9 3.000s, White mates} 1-0
+
+[Event "Fastchess Tournament"]
+[Site "?"]
+[Date "2026.12.28"]
+[Round "5"]
+[White "SF1500"]
+[Black "GrimsGamBit"]
+[Result "0-1"]
+[EngineWhiteName "Stockfish 19"]
+[EngineWhiteAuthor "the Stockfish developers (see AUTHORS file)"]
+[EngineBlackName "GrimsGamBit"]
+[EngineBlackAuthor "Grimjoff"]
+[SetUp "1"]
+[FEN "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/8/PPP2PPP/R1BQKBNR w KQkq - 1 5"]
+[GameDuration "00:02:45"]
+[GameStartTime "2026-12-28T02:17:53 +0100"]
+[GameEndTime "2026-12-28T02:20:39 +0100"]
+[PlyCount "58"]
+[Termination "normal"]
+[TimeControl "3/move"]
+[ECO "B18"]
+[Opening "Caro-Kann Defense: Classical Variation"]
+
+5. Ng5 {0.00/18 2.999s} h6 {-0.05/6 3.000s} 6. N5h3 {-0.53/18 3.001s}
+e5 {+0.10/6 3.000s} 7. Ne2 {-0.41/16 3.000s} Na6 {+0.45/7 3.000s}
+8. Ng3 {-0.62/18 2.999s} Bxh3 {+0.80/8 3.000s} 9. a3 {0.00/18 2.999s}
+Be6 {+3.30/7 3.000s} 10. Be3 {-6.13/17 2.999s} Nf6 {+3.25/7 3.000s}
+11. Qd2 {-6.39/16 3.000s} Bd6 {+3.30/7 3.000s} 12. Be2 {-6.51/14 2.999s}
+O-O {+3.25/6 3.000s} 13. Bxh6 {-6.08/15 3.001s} gxh6 {+5.10/7 3.000s}
+14. O-O-O {-6.54/13 3.000s} exd4 {+5.30/7 3.000s} 15. Qxh6 {-3.29/18 2.999s}
+c5 {+5.15/6 3.000s} 16. Bd3 {-0.52/13 3.000s} Re8 {+5.25/6 3.000s}
+17. Nh5 {-0.57/16 3.000s} Nxh5 {+5.25/7 3.000s} 18. Bh7+ {0.00/15 3.000s}
+Kh8 {+5.10/8 3.000s} 19. Bf5+ {0.00/72 3.000s} Kg8 {0.00/9 3.000s}
+20. Bh7+ {0.00/20 3.001s} Kh8 {0.00/30 0.000s} 21. Bd3+ {0.00/72 3.000s}
+Kg8 {0.00/8 3.000s} 22. Kb1 {-9.05/14 2.999s} Nf6 {+8.70/6 3.000s}
+23. Bxa6 {-8.99/12 3.000s} bxa6 {+9.55/6 3.000s} 24. Rxd4 {0.00/13 3.001s}
+cxd4 {+12.75/7 3.000s} 25. f3 {0.00/13 3.000s} Nd5 {+13.35/6 3.000s}
+26. h4 {0.00/13 2.999s} Bf4 {+14.45/7 3.000s} 27. Qxe6 {-15.25/13 2.999s}
+Rxe6 {+19.40/8 3.000s} 28. a4 {0.00/14 3.000s} Rc8 {+19.90/7 3.000s}
+29. Rd1 {-M12/21 2.999s} Ne3 {+20.85/7 3.000s} 30. Rd3 {-M12/36 2.999s}
+Nxc2 {+21.60/7 3.000s} 31. g3 {0.00/89 2.999s} Nb4 {+9000.01/8 3.000s}
+32. Rd1 {-M6/245 0.196s} Qd5 {+9000.03/8 3.000s} 33. g4 {-M4/245 0.003s}
+Qa2# {+9000.07/8 3.000s, Black mates} 0-1
+
