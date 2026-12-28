@@ -204,8 +204,12 @@ Move find_best_move(Board &board, int max_depth) {
       }
     }
 
-    if (stop_search)
+    if (stop_search) {
+      if (best_move.from == -1) {
+        best_move = depth_best;
+      }
       break;
+    }
     best_move = depth_best;
     if (best_move.from >= 0) {
       std::cout << "info depth " << depth << " score cp " << best << std::endl;
