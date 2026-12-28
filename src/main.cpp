@@ -1,6 +1,7 @@
 #include "attacks.hpp"
 #include "board.h"
 #include "movegen.h"
+#include "search.h"
 #include "uci.h"
 #include <cctype>
 #include <cstdint>

@@ -247,3 +247,17 @@ std::string move_to_uci(Move move) {
   }
   return s;
 }
+
+std::string game_result(Board &board) {
+  std::string mate = "";
+  Color us = board.whoseTurn;
+  int us_king = __builtin_ctzll(board.pieces[us][KING]);
+
+  if (!has_legal_move(board)) {
+    if (is_square_attacked(board, us_king, opposite(us))) {
+      return (mate + (us == WHITE ? "0-1" : "1-0"));
+    }
+  }
+  std::string unfinished = " *";
+  return unfinished;
+}
