@@ -1,2 +1,5 @@
 /build
 /.vscode
+/selfplay
+config.json
+.DS_Store
