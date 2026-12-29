@@ -1,5 +1,6 @@
 #include "parser.h"
 #include "../src/board.h"
+#include "../src/eval.h"
 #include "../src/movegen.h"
 #include <algorithm>
 #include <cctype>
@@ -8,6 +9,32 @@
 #include <random>
 #include <string>
 #include <vector>
+
+Sample fill_sample(Board &board, double result) {
+  Sample s;
+  s.board = board;
+  s.result = result;
+  int score = eval(board);
+  s.base = board.whoseTurn == WHITE ? score : -score;
+
+  for (int i = 0; i < 6; i++) {
+    Bitboard bb = board.pieces[WHITE][i];
+    while (bb) {
+      int sq = __builtin_ctzll(bb);
+      int pos = i * 64 + sq;
+      s.white.push_back(pos);
+      bb &= bb - 1;
+    }
+    Bitboard bb2 = board.pieces[BLACK][i];
+    while (bb2) {
+      int sq = __builtin_ctzll(bb2);
+      int pos = i * 64 + (sq ^ 56);
+      s.black.push_back(pos);
+      bb2 &= bb2 - 1;
+    }
+  }
+  return s;
+}
 bool contains(const std::string &s, const std::string &part) {
   return s.find(part) != std::string::npos;
 }
@@ -26,7 +53,7 @@ void load_samples(std::string path, int max_games, std::vector<Sample> &train,
                   std::vector<Sample> &test) {
   std::ifstream file(path);
   std::mt19937 gen(1);
-  std::vector<Sample> candidates;
+  std::vector<Board> candidates;
   bool gameOver = false;
   std::string word, rest;
   std::string default_pos = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
@@ -34,7 +61,7 @@ void load_samples(std::string path, int max_games, std::vector<Sample> &train,
   double score;
   int moves_in = 0;
   int games = 0;
-  bool inCheck;
+  bool inCheck = false;
   setup(board, default_pos);
   std::cout << "test1";
   if (!file.is_open()) {
@@ -50,12 +77,13 @@ void load_samples(std::string path, int max_games, std::vector<Sample> &train,
       std::vector<Sample> &target = (games % 5 == 0) ? test : train;
 
       for (int i = 0; i < 10 && i < (int)candidates.size(); i++) {
-        target.push_back(candidates[i]);
+        target.push_back(fill_sample(candidates[i], score));
       }
       candidates.clear();
       board = Board();
       setup(board, default_pos);
       moves_in = 0;
+      inCheck = false;
       gameOver = false;
     }
     if (word[0] == '[') {
@@ -93,7 +121,7 @@ void load_samples(std::string path, int max_games, std::vector<Sample> &train,
     }
     bool quiet = !contains(word, "x") && !contains(word, "=");
     if (moves_in >= 8 && quiet && !inCheck)
-      candidates.push_back({board, score, get_piece_advantages(board)});
+      candidates.push_back(board);
 
     make_move(board, move.from, move.to, move.piece, move.promo);
     moves_in++;
