@@ -14,7 +14,9 @@ Sample fill_sample(Board &board, double result) {
   Sample s;
   s.board = board;
   s.result = result;
-  int score = eval(board);
+  s.mg = get_phase(board) / 24.0; // plus double mg; in Sample
+
+  int score = eval(board, false);
   s.base = board.whoseTurn == WHITE ? score : -score;
 
   for (int i = 0; i < 6; i++) {

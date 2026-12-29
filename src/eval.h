@@ -1,3 +1,4 @@
 #pragma once
 #include "board.h"
-int eval(Board &board);
+int get_phase(const Board &board);
+int eval(Board &board, bool use_tables = true);

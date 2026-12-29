@@ -13,11 +13,12 @@ double sigmoid(double eval) {
 
 double table_eval(const Sample &s, std::vector<double> &table) {
   double eval = s.base;
+  double mg = s.mg, eg = 1 - s.mg;
   for (int i : s.white) {
-    eval += table[i];
+    eval += mg * table[i] + eg * table[384 + i];
   }
   for (int i : s.black) {
-    eval -= table[i];
+    eval -= mg * table[i] + eg * table[384 + i];
   }
   return eval;
 }
@@ -32,7 +33,7 @@ double avg_error(std::vector<Sample> &s, std::vector<double> &table) {
 }
 
 int main() {
-  std::vector<double> table(384, 0.0);
+  std::vector<double> table(768, 0.0);
 
   get_magic_numbers(true);
   get_magic_numbers(false);
@@ -43,17 +44,21 @@ int main() {
   load_samples("selfplay/gen0.pgn", 30000, train, test);
 
   for (int round = 1; round <= 500; round++) {
-    std::vector<double> sum(384, 0.0);
+    std::vector<double> sum(768, 0.0);
     for (int i = 0; i < train.size(); i++) {
       Sample &s = train[i];
       double eval = table_eval(s, table);
       double p = sigmoid(eval);
       double push = (s.result - p) * p * (1 - p);
 
-      for (int i : s.white)
-        sum[i] += push;
-      for (int i : s.black)
-        sum[i] -= push;
+      for (int i : s.white) {
+        sum[i] += push * s.mg;
+        sum[384 + i] += push * (1 - s.mg);
+      }
+      for (int i : s.black) {
+        sum[i] -= push * s.mg;
+        sum[384 + i] -= push * (1 - s.mg);
+      }
     }
     for (int i = 0; i < table.size(); i++) {
       table[i] += 10000 * (sum[i] / train.size() - 1e-7 * table[i]);
@@ -67,8 +72,8 @@ int main() {
   }
 
   std::ofstream out("src/tables.h");
-  out << "#pragma once\nconst int TABLE[384] = {\n";
-  for (int i = 0; i < 384; i++) {
+  out << "#pragma once\nconst int TABLE[768] = {\n";
+  for (int i = 0; i < 768; i++) {
     out << std::lround(table[i]) << ", ";
     if (i % 8 == 7)
       out << "\n";
