@@ -14,21 +14,6 @@ int convertTObb(std::string input) {
   int row = 8 - (input[1] - '0');
   return row * 8 + col;
 }
-const char *PIECE_NAMES[] = {"Knight", "Rook",  "Bishop",
-                             "King",   "Queen", "Pawn"};
-
-void print_best_move(Move move) {
-  std::string to = convertbb(move.to);
-  std::string from = convertbb(move.from);
-  if (move.promo != PAWN) {
-    std::cout << "Move " << PIECE_NAMES[move.piece] << " from " << from
-              << " to " << to << " and promote it to a "
-              << PIECE_NAMES[move.promo] << std::endl;
-  } else {
-    std::cout << "Move " << PIECE_NAMES[move.piece] << " from " << from
-              << " to " << to << std::endl;
-  }
-}
 
 void print_board(Board &board) {
   Bitboard allpieces = 0;
@@ -245,18 +230,4 @@ std::string move_to_uci(Move move) {
     break;
   }
   return s;
-}
-
-std::string game_result(Board &board) {
-  std::string mate = "";
-  Color us = board.whoseTurn;
-  int us_king = __builtin_ctzll(board.pieces[us][KING]);
-
-  if (!has_legal_move(board)) {
-    if (is_square_attacked(board, us_king, opposite(us))) {
-      return (mate + (us == WHITE ? "0-1" : "1-0"));
-    }
-  }
-  std::string unfinished = " *";
-  return unfinished;
 }
