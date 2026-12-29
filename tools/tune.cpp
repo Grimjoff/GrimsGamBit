@@ -8,28 +8,31 @@
 #include <string>
 
 double sigmoid(double eval) {
-  return 1.0 / (1.0 + std::pow(10.0, -eval / 400.0));
+  return 1.0 / (1.0 + std::pow(10.0, -eval / 450.0));
 }
 
-double material_eval(std::array<int, 5> arr, std::array<double, 5> value) {
-  double eval = 0;
-  for (int i = 0; i < 5; i++) {
-    eval += arr[i] * value[i];
+double table_eval(const Sample &s, std::vector<double> &table) {
+  double eval = s.base;
+  for (int i : s.white) {
+    eval += table[i];
+  }
+  for (int i : s.black) {
+    eval -= table[i];
   }
   return eval;
 }
 
-double avg_error(std::vector<Sample> &s, std::array<double, 5> arr) {
+double avg_error(std::vector<Sample> &s, std::vector<double> &table) {
   double error = 0;
   for (const Sample &s : s) {
-    double p = sigmoid(material_eval(s.pieces, arr));
+    double p = sigmoid(table_eval(s, table));
     error += (s.result - p) * (s.result - p);
   }
   return error / s.size();
 }
 
 int main() {
-  std::array<double, 5> values = {67, 48, 500, 400, 620};
+  std::vector<double> table(384, 0.0);
 
   get_magic_numbers(true);
   get_magic_numbers(false);
@@ -39,27 +42,36 @@ int main() {
 
   load_samples("selfplay/gen0.pgn", 30000, train, test);
 
-  for (int round = 1; round < 100; round++) {
-    double error = 0;
+  for (int round = 1; round <= 500; round++) {
+    std::vector<double> sum(384, 0.0);
     for (int i = 0; i < train.size(); i++) {
-      std::array<double, 5> sum{};
       Sample &s = train[i];
-      double eval = material_eval(s.pieces, values);
+      double eval = table_eval(s, table);
       double p = sigmoid(eval);
       double push = (s.result - p) * p * (1 - p);
 
-      for (int j = 0; j < 5; j++) {
-        sum[j] += push * s.pieces[j];
-      }
-      for (int i = 0; i < 5; i++) {
-        values[i] += 1000 * sum[i] / train.size();
-      }
+      for (int i : s.white)
+        sum[i] += push;
+      for (int i : s.black)
+        sum[i] -= push;
     }
-    double avgError = avg_error(train, values);
-    std::cout << "Average Error after: " << round << " rounds: " << avgError
-              << std::endl;
+    for (int i = 0; i < table.size(); i++) {
+      table[i] += 10000 * (sum[i] / train.size() - 1e-7 * table[i]);
+    }
+    double avgError = avg_error(train, table);
+    std::cout << "Average train Error after: " << round
+              << " rounds: " << avgError << std::endl;
+    avgError = avg_error(test, table);
+    std::cout << "Average test Error after: " << round
+              << " rounds: " << avgError << std::endl;
   }
-  for (int v : values) {
-    std::cout << v << std::endl;
+
+  std::ofstream out("src/tables.h");
+  out << "#pragma once\nconst int TABLE[384] = {\n";
+  for (int i = 0; i < 384; i++) {
+    out << std::lround(table[i]) << ", ";
+    if (i % 8 == 7)
+      out << "\n";
   }
+  out << "};\n";
 }

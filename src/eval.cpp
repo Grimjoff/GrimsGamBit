@@ -1,5 +1,6 @@
 #include "eval.h"
 #include "attacks.hpp"
+#include "tables.h"
 
 const int PASSED[] = {0, 10, 20, 35, 60, 100, 150, 0};
 
@@ -31,7 +32,6 @@ int eval(Board &board) {
     return points;
   }
 
-  uint64_t bonus_sq;
   Board board_temp = board;
   for (int i = 0; i < 2; i++) {
     if (i == 1) {
@@ -43,10 +43,10 @@ int eval(Board &board) {
       Bitboard copy = pt;
       switch (type) {
       case PAWN: {
-        bonus_sq = 258704670720;
         while (pt) {
           int sq = __builtin_ctzll(pt);
-          points += ((bonus_sq >> sq) & 1) ? 20 : 0;
+          points += TABLE[j * 64 + (i == WHITE ? sq : sq ^ 56)];
+
           points +=
               (is_next_row(sq, sq - 9) && (copy >> (sq - 9) & 1)) ? 10 : 0;
           points += (is_next_row(sq, sq - 7) && copy >> (sq - 7) & 1) ? 10 : 0;
@@ -60,21 +60,15 @@ int eval(Board &board) {
       }
 
       case KING: {
-        if (get_total_piece_amount(board) >= 20) {
-          int sq = __builtin_ctzll(pt);
-          int row = (sq) / 8;
-          if (sq == 62 || sq == 58 || sq == 6 || sq == 2) {
-            points += 40;
-          }
-          if (row > 1 && row < 6) {
-            points -= 100;
-          }
-        }
+        int sq = __builtin_ctzll(pt);
+        points += TABLE[j * 64 + (i == WHITE ? sq : sq ^ 56)];
         break;
       }
       case KNIGHT: {
         while (pt) {
           int sq = __builtin_ctzll(pt);
+          points += TABLE[j * 64 + (i == WHITE ? sq : sq ^ 56)];
+
           points += 300;
           points += 5 * KNIGHT_ATTACK_COUNT[sq];
           pt &= pt - 1;
@@ -83,8 +77,10 @@ int eval(Board &board) {
       }
       case BISHOP: {
         while (pt) {
+
           points += 320;
           int sq = __builtin_ctzll(pt);
+          points += TABLE[j * 64 + (i == WHITE ? sq : sq ^ 56)];
 
           points += 5 * __builtin_popcountll(get_bishop_moves(sq, board.all) &
                                              ~board.occupied[i]);
@@ -95,7 +91,9 @@ int eval(Board &board) {
       }
       case ROOK: {
         while (pt) {
+
           int sq = __builtin_ctzll(pt);
+          points += TABLE[j * 64 + (i == WHITE ? sq : sq ^ 56)];
 
           points += 5 * __builtin_popcountll(get_rook_moves(sq, board.all) &
                                              ~board.occupied[i]);
@@ -108,6 +106,8 @@ int eval(Board &board) {
         while (pt) {
           points += 800;
           int sq = __builtin_ctzll(pt);
+          points += TABLE[j * 64 + (i == WHITE ? sq : sq ^ 56)];
+
           points += 5 * __builtin_popcountll(get_rook_moves(sq, board.all) &
                                              ~board.occupied[i]);
           points += 5 * __builtin_popcountll(get_bishop_moves(sq, board.all) &
