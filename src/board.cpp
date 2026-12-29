@@ -105,34 +105,33 @@ void setup(Board &board, std::string_view pieces) {
     }
   }
 }
-
-Move make_move_wrapper(std::string input) {
-  Piece piece;
-  Move move;
-  switch (input[0]) {
-  case 'r':
-    piece = ROOK;
-    break;
-  case 'k':
-    piece = KING;
-    break;
-  case 'q':
-    piece = QUEEN;
-    break;
-  case 'n':
-    piece = KNIGHT;
-    break;
-  case 'p':
-    piece = PAWN;
-    break;
-  case 'b':
-    piece = BISHOP;
-    break;
+Piece getPiece(char c) {
+  switch (c) {
+  case 'R':
+    return ROOK;
+  case 'K':
+    return KING;
+  case 'Q':
+    return QUEEN;
+  case 'N':
+    return KNIGHT;
+  case 'B':
+    return BISHOP;
+  default:
+    return PAWN;
   }
-  int from = convertTObb(input.substr(1, 2));
-  int to = convertTObb(input.substr(3, 4));
-  move = {from, to, piece};
-  return move;
+}
+Move make_move_wrapper(Board &board, std::string input) {
+  while (input.back() == '+' || input.back() == '#')
+    input.pop_back();
+
+  MoveList list;
+  fill_all_moves(board, list);
+  for (int i = 0; i < list.count; i++) {
+    if (unwrap_move(board, list.moves[i]) == input + " ")
+      return list.moves[i];
+  }
+  return {-1, -1, PAWN};
 }
 
 std::string getSymbol(Piece p) {

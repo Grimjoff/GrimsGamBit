@@ -94,7 +94,7 @@ void play_human(Board &board, int depth, std::string fen_setup, bool log) {
     std::cout << "Enter Move to continue..." << std::endl;
     std::string input;
     std::getline(std::cin, input);
-    Move enemyMove = make_move_wrapper(input);
+    Move enemyMove = make_move_wrapper(board, input);
 
     write_to_file(name, unwrap_move(board, enemyMove), log);
     make_move(board, enemyMove.from, enemyMove.to, enemyMove.piece,
