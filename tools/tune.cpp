@@ -41,6 +41,7 @@ int main() {
   std::vector<Sample> train;
   std::vector<Sample> test;
 
+  load_samples("selfplay/gen1.pgn", 30000, train, test);
   load_samples("selfplay/gen0.pgn", 30000, train, test);
 
   for (int round = 1; round <= 500; round++) {
