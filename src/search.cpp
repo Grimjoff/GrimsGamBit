@@ -125,7 +125,8 @@ int quiesce(Board &board, int alpha, int beta) {
   return best;
 }
 
-int search(Board &board, int depth, int alpha, int beta, int moveCount) {
+int search(Board &board, int depth, int alpha, int beta, int moveCount,
+           bool can_null = true) {
   if (time_up())
     return 0;
   Color us = board.whoseTurn;
@@ -140,7 +141,21 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount) {
   if (depth == 0) {
     return (quiesce(board, alpha, beta));
   }
+  bool in_check = is_square_attacked(
+      board, __builtin_ctzll(board.pieces[us][KING]), opposite(us));
+  bool has_piece = board.pieces[us][KNIGHT] | board.pieces[us][BISHOP] |
+                   board.pieces[us][ROOK] | board.pieces[us][QUEEN];
 
+  if (can_null && !in_check && has_piece && depth >= 3 && beta < 90000) {
+    Board temp_board = board;
+    temp_board.whoseTurn = opposite(us);
+    temp_board.ep_sq = 64;
+    int score =
+        -search(temp_board, depth - 3, -beta, -beta + 1, moveCount + 1, false);
+    if (score >= beta) {
+      return score;
+    }
+  }
   MoveList list;
   int best = -1000000;
   fill_all_moves(board, list);
