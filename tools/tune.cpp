@@ -43,6 +43,7 @@ int main() {
 
   load_samples("selfplay/gen1.pgn", 30000, train, test);
   load_samples("selfplay/gen0.pgn", 30000, train, test);
+  load_samples("selfplay/gen2.pgn", 30000, train, test);
 
   for (int round = 1; round <= 500; round++) {
     std::vector<double> sum(768, 0.0);
