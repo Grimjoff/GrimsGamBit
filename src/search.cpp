@@ -1,8 +1,9 @@
 #include "search.h"
+#include "board.h"
 
 const int VALUE[] = {300, 450, 320, 0, 800, 100};
 std::vector<Board> history;
-
+Move Killers[32][2];
 bool better(const Move &a, const Move &b) { return a.score > b.score; }
 
 bool seen_before(const Board &board) {
@@ -35,13 +36,22 @@ bool seen_before(const Board &board) {
   return false;
 }
 
-void order_moves(Board &board, MoveList &list) {
+void order_moves(Board &board, MoveList &list, int moveCount) {
   Color them = opposite(board.whoseTurn);
   for (int i = 0; i < list.count; i++) {
     Move &move = list.moves[i];
     for (int p = 0; p < 6; p++) {
       if ((board.pieces[them][p] >> move.to) & 1) {
         move.score = 10 * VALUE[p] - VALUE[move.piece];
+      }
+    }
+    if (move.score == 0) {
+      const Move &k1 = Killers[moveCount][0];
+      const Move &k2 = Killers[moveCount][1];
+      if (move.from == k1.from && move.to == k1.to) {
+        move.score = 2;
+      } else if (move.from == k2.from && move.to == k2.to) {
+        move.score = 1;
       }
     }
   }
@@ -83,7 +93,7 @@ int quiesce(Board &board, int alpha, int beta) {
   }
   MoveList list;
   fill_all_moves(board, list);
-  order_moves(board, list);
+  order_moves(board, list, 0);
 
   for (int i = 0; i < list.count; i++) {
     if (list.moves[i].score == 0) {
@@ -111,10 +121,9 @@ int quiesce(Board &board, int alpha, int beta) {
   return best;
 }
 
-int search(Board &board, int depth, int alpha, int beta) {
+int search(Board &board, int depth, int alpha, int beta, int moveCount) {
   if (time_up())
     return 0;
-
   Color us = board.whoseTurn;
   if (depth >= 4 && seen_before(board))
     return 0;
@@ -131,7 +140,7 @@ int search(Board &board, int depth, int alpha, int beta) {
   MoveList list;
   int best = -1000000;
   fill_all_moves(board, list);
-  order_moves(board, list);
+  order_moves(board, list, moveCount);
 
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
@@ -142,7 +151,7 @@ int search(Board &board, int depth, int alpha, int beta) {
                            opposite(us))) {
       continue;
     }
-    int score = -search(temp_board, depth - 1, -beta, -alpha);
+    int score = -search(temp_board, depth - 1, -beta, -alpha, moveCount + 1);
     if (score > best) {
       best = score;
     }
@@ -150,6 +159,12 @@ int search(Board &board, int depth, int alpha, int beta) {
       alpha = best;
     }
     if (alpha >= beta) {
+      if (list.moves[i].score <= 2 &&
+          (Killers[moveCount][0].to != list.moves[i].to ||
+           Killers[moveCount][0].from != list.moves[i].from)) {
+        Killers[moveCount][1] = Killers[moveCount][0];
+        Killers[moveCount][0] = list.moves[i];
+      }
       break;
     }
   }
@@ -169,7 +184,7 @@ Move find_best_move(Board &board, int max_depth) {
   Move best_move = {-1, -1, PAWN};
   MoveList list;
   fill_all_moves(board, list);
-  order_moves(board, list);
+  order_moves(board, list, 0);
   for (int depth = 1; depth <= max_depth; depth++) {
     int alpha = -1000000, beta = 1000000;
     float best = -INFINITY;
@@ -194,7 +209,7 @@ Move find_best_move(Board &board, int max_depth) {
                              opposite(us))) {
         continue;
       }
-      int score = -search(temp_board, depth - 1, -beta, -alpha);
+      int score = -search(temp_board, depth - 1, -beta, -alpha, 1);
       if (score > best) {
         best = score;
         depth_best = list.moves[i];
@@ -212,7 +227,11 @@ Move find_best_move(Board &board, int max_depth) {
     }
     best_move = depth_best;
     if (best_move.from >= 0) {
-      std::cout << "info depth " << depth << " score cp " << best << std::endl;
+      std::chrono::duration<double, std::milli> passed =
+          std::chrono::steady_clock::now() - search_start;
+      std::cout << "info depth " << depth << " score cp " << (int)best
+                << " nodes " << nodes << " time " << (int)passed.count()
+                << std::endl;
     }
   }
   return best_move;
