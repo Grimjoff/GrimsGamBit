@@ -145,7 +145,7 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
       board, __builtin_ctzll(board.pieces[us][KING]), opposite(us));
   bool has_piece = board.pieces[us][KNIGHT] | board.pieces[us][BISHOP] |
                    board.pieces[us][ROOK] | board.pieces[us][QUEEN];
-
+  int score;
   if (can_null && !in_check && has_piece && depth >= 3 && beta < 90000) {
     Board temp_board = board;
     temp_board.whoseTurn = opposite(us);
@@ -160,7 +160,7 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
   int best = -1000000;
   fill_all_moves(board, list);
   order_moves(board, list, moveCount);
-
+  int legal_moves = 0;
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
     Move &m = list.moves[i];
@@ -170,7 +170,16 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
                            opposite(us))) {
       continue;
     }
-    int score = -search(temp_board, depth - 1, -beta, -alpha, moveCount + 1);
+    legal_moves++;
+    if (depth >= 3 && legal_moves > 4 && m.score < 800000 && !in_check) {
+      score = -search(temp_board, depth - 2, -alpha - 1, -alpha, moveCount + 1);
+      if (score > alpha) {
+        score = -search(temp_board, depth - 1, -beta, -alpha, moveCount + 1);
+      }
+
+    } else {
+      score = -search(temp_board, depth - 1, -beta, -alpha, moveCount + 1);
+    }
     if (score > best) {
       best = score;
     }
@@ -191,8 +200,6 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
     }
   }
   if (best == -1000000) {
-    bool in_check = is_square_attacked(
-        board, __builtin_ctzll(board.pieces[us][KING]), opposite(us));
     return in_check ? -(900000 + depth) : 0;
   }
   return best;
