@@ -4,6 +4,7 @@
 const int VALUE[] = {300, 450, 320, 0, 800, 100};
 std::vector<Board> history;
 Move Killers[32][2];
+int quiet_history[2][64][64];
 bool better(const Move &a, const Move &b) { return a.score > b.score; }
 
 bool seen_before(const Board &board) {
@@ -42,16 +43,19 @@ void order_moves(Board &board, MoveList &list, int moveCount) {
     Move &move = list.moves[i];
     for (int p = 0; p < 6; p++) {
       if ((board.pieces[them][p] >> move.to) & 1) {
-        move.score = 10 * VALUE[p] - VALUE[move.piece];
+        move.score = 1000000 + 10 * VALUE[p] - VALUE[move.piece];
       }
     }
     if (move.score == 0) {
       const Move &k1 = Killers[moveCount][0];
       const Move &k2 = Killers[moveCount][1];
       if (move.from == k1.from && move.to == k1.to) {
-        move.score = 2;
+        move.score = 900000;
       } else if (move.from == k2.from && move.to == k2.to) {
-        move.score = 1;
+        move.score = 800000;
+      } else {
+        move.score =
+            std::min(quiet_history[opposite(them)][move.from][move.to], 700000);
       }
     }
   }
@@ -96,7 +100,7 @@ int quiesce(Board &board, int alpha, int beta) {
   order_moves(board, list, 0);
 
   for (int i = 0; i < list.count; i++) {
-    if (list.moves[i].score == 0) {
+    if (list.moves[i].score <= 1000000) {
       continue;
     }
     Board temp_board = board;
@@ -144,8 +148,8 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount) {
 
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
-    make_move(temp_board, list.moves[i].from, list.moves[i].to,
-              list.moves[i].piece, list.moves[i].promo);
+    Move &m = list.moves[i];
+    make_move(temp_board, m.from, m.to, m.piece, m.promo);
     if (is_square_attacked(temp_board,
                            __builtin_ctzll(temp_board.pieces[us][KING]),
                            opposite(us))) {
@@ -159,12 +163,15 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount) {
       alpha = best;
     }
     if (alpha >= beta) {
-      if (list.moves[i].score <= 2 &&
-          (Killers[moveCount][0].to != list.moves[i].to ||
-           Killers[moveCount][0].from != list.moves[i].from)) {
-        Killers[moveCount][1] = Killers[moveCount][0];
-        Killers[moveCount][0] = list.moves[i];
+      if (m.score <= 1000000) {
+        if (Killers[moveCount][0].to != m.to ||
+            Killers[moveCount][0].from != m.from) {
+          Killers[moveCount][1] = Killers[moveCount][0];
+          Killers[moveCount][0] = m;
+        }
+        quiet_history[us][m.from][m.to] += 1;
       }
+
       break;
     }
   }
@@ -180,6 +187,7 @@ Move find_best_move(Board &board, int max_depth) {
   search_start = std::chrono::steady_clock::now();
   stop_search = false;
   nodes = 0;
+  std::memset(quiet_history, 0, sizeof(quiet_history));
   Color us = board.whoseTurn;
   Move best_move = {-1, -1, PAWN};
   MoveList list;
