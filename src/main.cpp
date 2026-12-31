@@ -1,6 +1,7 @@
 #include "attacks.hpp"
 #include "board.h"
 #include "movegen.h"
+#include "net.hpp"
 #include "search.h"
 #include "uci.h"
 #include <cstdint>
@@ -19,5 +20,9 @@ int main(int argc, char **argv) {
   get_magic_numbers(false); // rooks
   get_magic_numbers(true);  // bishops
   fill_hashes();
+  if (!load_net("./selfplay/net.bin")) {
+    std::cerr << "Neural Net loading failed.";
+    return 1;
+  }
   uci_loop();
 };
