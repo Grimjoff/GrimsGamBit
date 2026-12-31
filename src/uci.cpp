@@ -96,6 +96,9 @@ void uci_loop() {
     std::istringstream ss(line);
     std::string cmd;
     ss >> cmd;
+    int wtime = 0, btime = 0, winc = 0, binc = 0;
+    int movetime = 0, movestogo = 0, depth = 30;
+    std::string word;
 
     if (cmd == "uci") {
       std::cout << "id name GrimsGamBit\nid author Grimjoff\nuciok"
@@ -105,11 +108,42 @@ void uci_loop() {
     } else if (cmd == "position") {
       set_position(board, ss);
     } else if (cmd == "go") {
+      while (ss >> word) {
+        if (word == "wtime")
+          ss >> wtime;
+        else if (word == "btime")
+          ss >> btime;
+        else if (word == "winc")
+          ss >> winc;
+        else if (word == "binc")
+          ss >> binc;
+        else if (word == "movetime")
+          ss >> movetime;
+        else if (word == "movestogo")
+          ss >> movestogo;
+        else if (word == "depth")
+          ss >> depth;
+      }
+      float my_time = board.whoseTurn == WHITE ? wtime : btime;
+      float my_inc = board.whoseTurn == WHITE ? winc : binc;
+      float ms;
+      if (movetime > 0) {
+        ms = movetime;
+      } else if (my_time > 0) {
+        int moves = movestogo > 0 ? std::min(movestogo + 1, 30) : 30;
+        ms = my_time / moves + my_inc;
+        ms = std::min(ms, my_time / 4);
+        ms = std::max(ms, (float)50);
+      } else {
+        ms = 3000;
+      }
+      time_limit = ms / 1000.0;
+
       Move best_move;
       if ((int)history.size() <= random_moves) {
         best_move = random_move(board);
       } else {
-        best_move = find_best_move(board, 30);
+        best_move = find_best_move(board, std::min(depth, 30));
       }
       std::string moveStr = move_to_uci(best_move);
       if (best_move.from == -1) {
