@@ -4,6 +4,8 @@
 #include "../src/movegen.h"
 #include <algorithm>
 #include <cctype>
+#include <cmath>
+#include <cstdint>
 #include <fstream>
 #include <iostream>
 #include <random>
@@ -37,6 +39,32 @@ Sample fill_sample(Board &board, double result) {
   }
   return s;
 }
+
+Record fill_record(Board &board) {
+  Record record;
+  Color us = board.whoseTurn;
+
+  record.occupied = board.all;
+  record.turn = us;
+
+  Bitboard bb = board.all;
+  int n = 0;
+  while (bb) {
+    int sq = __builtin_ctzll(bb);
+
+    for (int c = 0; c < 2; c++) {
+      for (int p = 0; p < 6; p++) {
+        if ((board.pieces[c][p] >> sq) & 1) {
+          int code = p + 8 * c;
+          record.pieces[n / 2] |= code << (4 * (n % 2));
+        }
+      }
+    }
+    n++;
+    bb &= bb - 1;
+  }
+  return record;
+}
 bool contains(const std::string &s, const std::string &part) {
   return s.find(part) != std::string::npos;
 }
@@ -54,6 +82,7 @@ std::array<int, 5> get_piece_advantages(Board &board) {
 void load_samples(std::string path, int max_games, std::vector<Sample> &train,
                   std::vector<Sample> &test) {
   std::ifstream file(path);
+
   std::mt19937 gen(1);
   std::vector<Board> candidates;
   bool gameOver = false;
@@ -65,7 +94,6 @@ void load_samples(std::string path, int max_games, std::vector<Sample> &train,
   int games = 0;
   bool inCheck = false;
   setup(board, default_pos);
-  std::cout << "test1";
   if (!file.is_open()) {
     std::cerr << "Something broke while opening the file.";
     return;
@@ -132,4 +160,94 @@ void load_samples(std::string path, int max_games, std::vector<Sample> &train,
   std::cout << "Amount games: " << games << std::endl
             << "Train size: " << train.size() << std::endl
             << "Test size: " << test.size() << std::endl;
+}
+
+void python_export(std::string path, std::string out_path) {
+  std::ifstream file(path);
+  std::ofstream out(out_path, std::ios::binary);
+  std::vector<Record> candidates;
+  bool added = false;
+
+  bool gameOver = false;
+  std::string word, rest;
+  std::string default_pos = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR";
+  Board board;
+  int8_t result;
+  int moves_in = 0;
+  int games = 0;
+  bool inCheck = false;
+  setup(board, default_pos);
+  if (!file.is_open()) {
+    std::cerr << "Something broke while opening the file.";
+    return;
+  }
+  while (file >> word) {
+    if (gameOver) {
+      games++;
+      for (Record &r : candidates) {
+        r.result = r.turn == 1 ? result : 2 - result;
+        out.write((char *)&r, sizeof(Record));
+      }
+      candidates.clear();
+      board = Board();
+      setup(board, default_pos);
+      moves_in = 0;
+      inCheck = false;
+      gameOver = false;
+    }
+    if (word[0] == '[') {
+      if (word != "[Result") {
+        std::getline(file, rest);
+      } else {
+        file >> word;
+        if (contains(word, "1-0")) {
+          result = 2;
+        } else if (contains(word, "0-1")) {
+          result = 0;
+        } else {
+          result = 1;
+        }
+      }
+      continue;
+    }
+    if (word[0] == '{') {
+      if (added) {
+        bool has_score = word[1] != '/';
+        double score = has_score ? std::stod(word.substr(1)) : 0;
+        if (has_score && std::abs(score) < 100) {
+          candidates.back().score = std::round(score * 100);
+        } else {
+          candidates.pop_back();
+        }
+        added = false;
+      }
+      while (word.back() != '}' && file >> word) {
+      }
+      continue;
+    }
+    if (std::isdigit(word[0])) {
+      if (word == "1-0" || word == "0-1" || word == "1/2-1/2") {
+        gameOver = true;
+      }
+      continue;
+    }
+
+    // only valid moves get this far
+    Move move = make_move_wrapper(board, word);
+    if (move.from == -1) {
+      std::cout << "no match: " << word << " in game " << games << std::endl;
+      continue;
+    }
+    bool quiet = !contains(word, "x") && !contains(word, "=");
+    added = false;
+    if (moves_in >= 8 && quiet && !inCheck) {
+      candidates.push_back(fill_record(board));
+      added = true;
+    }
+
+    make_move(board, move.from, move.to, move.piece, move.promo);
+    moves_in++;
+    inCheck = contains(word, "+");
+  }
+  std::cout << "Exported a total of " << games << " games." << std::endl;
 }
