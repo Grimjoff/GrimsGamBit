@@ -133,7 +133,7 @@ void uci_loop() {
         int moves = movestogo > 0 ? std::min(movestogo + 1, 30) : 30;
         ms = my_time / moves + my_inc;
         ms = std::min(ms, my_time / 4);
-        ms = std::max(ms, (float)50);
+        ms = std::max(ms, (float)5);
       } else {
         ms = 3000;
       }
