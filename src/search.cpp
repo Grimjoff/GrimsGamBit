@@ -146,6 +146,18 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
   }
   uint64_t hash = get_hash(board);
   TTEntry &entry = table[hash & (TT_SIZE - 1)];
+  int old_alpha = alpha;
+  if (entry.hash == hash && entry.depth >= depth &&
+      std::abs(entry.score) < 90000) {
+    if (entry.type == EXACT)
+      return entry.score;
+    if (entry.type == AT_LEAST && entry.score >= beta) {
+      return entry.score;
+    }
+    if (entry.type == AT_MOST && entry.score <= alpha) {
+      return entry.score;
+    }
+  }
 
   bool in_check = is_square_attacked(
       board, __builtin_ctzll(board.pieces[us][KING]), opposite(us));
@@ -223,11 +235,20 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
   if (best == -1000000) {
     return in_check ? -(900000 + depth) : 0;
   }
-  if (!stop_search && best_move.from != -1) {
+  if (!stop_search) {
+    if (best_move.from == -1 && entry.hash == hash)
+      best_move = entry.best_move;
+
     entry.hash = hash;
     entry.best_move = best_move;
     entry.score = best;
     entry.depth = depth;
+    if (best <= old_alpha)
+      entry.type = AT_MOST;
+    else if (best >= beta)
+      entry.type = AT_LEAST;
+    else
+      entry.type = EXACT;
   }
   return best;
 }

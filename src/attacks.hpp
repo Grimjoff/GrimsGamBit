@@ -4,12 +4,14 @@
 #include <cstdint>
 #include <random>
 
+enum TTType { EXACT, AT_LEAST, AT_MOST };
+
 struct TTEntry {
   uint64_t hash = 0;
   Move best_move;
   int score = 0;
   int depth = -1;
-  int type = 0;
+  TTType type;
 };
 
 // Single Line consts
