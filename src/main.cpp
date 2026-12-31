@@ -18,5 +18,6 @@ int main(int argc, char **argv) {
     random_moves = 8;
   get_magic_numbers(false); // rooks
   get_magic_numbers(true);  // bishops
+  fill_hashes();
   uci_loop();
 };

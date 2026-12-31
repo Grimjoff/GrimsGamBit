@@ -1,5 +1,8 @@
 #include "search.h"
+#include "attacks.hpp"
 #include "board.h"
+const int TT_SIZE = 1 << 20;
+std::vector<TTEntry> table(TT_SIZE);
 
 const int VALUE[] = {300, 450, 320, 0, 800, 100};
 std::vector<Board> history;
@@ -141,6 +144,9 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
   if (depth == 0) {
     return (quiesce(board, alpha, beta));
   }
+  uint64_t hash = get_hash(board);
+  TTEntry &entry = table[hash & (TT_SIZE - 1)];
+
   bool in_check = is_square_attacked(
       board, __builtin_ctzll(board.pieces[us][KING]), opposite(us));
   bool has_piece = board.pieces[us][KNIGHT] | board.pieces[us][BISHOP] |
@@ -157,9 +163,22 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
     }
   }
   MoveList list;
+  Move best_move = {-1, -1, PAWN};
+
   int best = -1000000;
   fill_all_moves(board, list);
   order_moves(board, list, moveCount);
+
+  if (entry.hash == hash) {
+    for (int i = 0; i < list.count; i++) {
+      const Move &m = list.moves[i];
+      if (m.from == entry.best_move.from && m.to == entry.best_move.to &&
+          m.promo == entry.best_move.promo) {
+        std::rotate(list.moves, list.moves + i, list.moves + i + 1);
+        break;
+      }
+    }
+  }
   int legal_moves = 0;
   for (int i = 0; i < list.count; i++) {
     Board temp_board = board;
@@ -180,11 +199,13 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
     } else {
       score = -search(temp_board, depth - 1, -beta, -alpha, moveCount + 1);
     }
+
     if (score > best) {
       best = score;
     }
     if (best > alpha) {
       alpha = best;
+      best_move = m;
     }
     if (alpha >= beta) {
       if (m.score <= 1000000) {
@@ -201,6 +222,12 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
   }
   if (best == -1000000) {
     return in_check ? -(900000 + depth) : 0;
+  }
+  if (!stop_search && best_move.from != -1) {
+    entry.hash = hash;
+    entry.best_move = best_move;
+    entry.score = best;
+    entry.depth = depth;
   }
   return best;
 }

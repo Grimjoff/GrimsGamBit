@@ -4,6 +4,14 @@
 #include <cstdint>
 #include <random>
 
+struct TTEntry {
+  uint64_t hash = 0;
+  Move best_move;
+  int score = 0;
+  int depth = -1;
+  int type = 0;
+};
+
 // Single Line consts
 inline std::array<Bitboard, 64> ROOK_MAGICS{};
 inline std::array<std::array<uint64_t, 4096>, 64> ROOK_ATTACKS{};
@@ -11,6 +19,11 @@ inline std::array<std::array<uint64_t, 4096>, 64> ROOK_ATTACKS{};
 inline std::array<Bitboard, 64> BISHOP_MAGICS{};
 inline std::array<std::array<uint64_t, 4096>, 64> BISHOP_ATTACKS{};
 
+inline std::mt19937_64 gen(1);
+inline uint64_t piece_hashes[2][6][64];
+inline uint64_t castle_hashes[64];
+inline uint64_t ep_hashes[65];
+inline uint64_t black_hash;
 // Other Const expressions (Knight / Pawn / Bishop / Rook / King)
 
 inline constexpr std::array<uint64_t, 64> KNIGHT_ATTACKS = []() {
@@ -324,4 +337,45 @@ inline Bitboard get_bishop_moves(int sq, Bitboard all_pieces) {
   Bitboard blocker = all_pieces & BISHOP_LINES[sq];
   uint64_t hash = (blocker * BISHOP_MAGICS[sq]) >> 55;
   return BISHOP_ATTACKS[sq][hash];
+}
+
+inline void fill_hashes() {
+  for (int c = 0; c < 2; c++) {
+    for (int p = 0; p < 6; p++) {
+      for (int sq = 0; sq < 64; sq++) {
+        piece_hashes[c][p][sq] = gen();
+      }
+    }
+  }
+  for (int ch = 0; ch < 64; ch++) {
+    castle_hashes[ch] = gen();
+  }
+  for (int ep = 0; ep < 65; ep++) {
+    ep_hashes[ep] = gen();
+  }
+  black_hash = gen();
+}
+
+inline uint64_t get_hash(const Board &board) {
+  uint64_t hash = 0;
+  for (int c = 0; c < 2; c++) {
+    for (int p = 0; p < 6; p++) {
+      Bitboard bb = board.pieces[c][p];
+      while (bb) {
+        int sq = __builtin_ctzll(bb);
+        hash ^= piece_hashes[c][p][sq];
+        bb &= bb - 1;
+      }
+    }
+  }
+  Bitboard c = board.castlers;
+  while (c) {
+    hash ^= castle_hashes[__builtin_ctzll(c)];
+    c &= c - 1;
+  }
+  if (board.whoseTurn == BLACK) {
+    hash ^= black_hash;
+  }
+  hash ^= ep_hashes[board.ep_sq];
+  return hash;
 }
