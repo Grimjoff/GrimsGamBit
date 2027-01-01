@@ -1,6 +1,7 @@
 #include "movegen.h"
 #include "attacks.hpp"
 #include "board.h"
+#include "net.hpp"
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
@@ -159,6 +160,8 @@ void castle(Board &board, int rookOld, int rookNew) {
   board.pieces[board.whoseTurn][ROOK] |= (1ULL << rookNew);
   board.occupied[board.whoseTurn] |= (1ULL << rookNew);
   board.occupied[board.whoseTurn] &= ~(1ULL << rookOld);
+  acc_remove(board, board.whoseTurn, ROOK, rookOld);
+  acc_add(board, board.whoseTurn, ROOK, rookNew);
 }
 
 void make_move(Board &board, int from, int to, Piece pt, Piece promo) {
@@ -187,10 +190,14 @@ void make_move(Board &board, int from, int to, Piece pt, Piece promo) {
   board.castlers &= ~((1ULL << from) | (1ULL << to));
 
   for (int i = 0; i < 6; i++) {
+    if ((board.pieces[!board.whoseTurn][i] >> captured_sq) & 1)
+      acc_remove(board, !board.whoseTurn, i, captured_sq);
     board.pieces[!board.whoseTurn][i] &= ~(1ULL << captured_sq);
   }
 
   Piece placed = promo != PAWN ? promo : pt;
+  acc_remove(board, board.whoseTurn, pt, from);
+  acc_add(board, board.whoseTurn, placed, to);
 
   board.pieces[board.whoseTurn][placed] |= (1ULL << to);
   board.pieces[board.whoseTurn][pt] &= ~(1ULL << from);

@@ -41,6 +41,8 @@ void set_position(Board &board, std::istringstream &ss) {
   }
 
   setup(board, pieces);
+  acc_fill(board);
+
   board.whoseTurn = side == "w" ? WHITE : BLACK;
   if (ep != "-")
     board.ep_sq = convertTObb(ep);

@@ -2,7 +2,7 @@
 #include "board.h"
 #include <algorithm>
 #include <fstream>
-const int HIDDEN = 128;
+
 inline float hidden_weights[768][HIDDEN];
 inline float hidden_bias[HIDDEN];
 inline float output_weights[HIDDEN];
@@ -42,5 +42,46 @@ inline int eval_net(const Board &board) {
   for (int i = 0; i < HIDDEN; i++) {
     out += std::clamp(acc[i], 0.0f, 1.0f) * output_weights[i];
   }
+  return out * 195;
+}
+
+inline void acc_add(Board &board, int color, int piece, int sq) {
+  for (int v = 0; v < 2; v++) {
+    int s = v == BLACK ? sq ^ 56 : sq;
+    int input = 384 * (color != v) + 64 * piece + s;
+    for (int i = 0; i < HIDDEN; i++)
+      board.acc[v][i] += hidden_weights[input][i];
+  }
+}
+
+inline void acc_remove(Board &board, int color, int piece, int sq) {
+  for (int v = 0; v < 2; v++) {
+    int s = v == BLACK ? sq ^ 56 : sq;
+    int input = 384 * (color != v) + 64 * piece + s;
+    for (int i = 0; i < HIDDEN; i++)
+      board.acc[v][i] -= hidden_weights[input][i];
+  }
+}
+
+inline void acc_fill(Board &board) {
+  for (int v = 0; v < 2; v++)
+    std::copy(hidden_bias, hidden_bias + HIDDEN, board.acc[v]);
+
+  for (int c = 0; c < 2; c++) {
+    for (int p = 0; p < 6; p++) {
+      Bitboard pt = board.pieces[c][p];
+      while (pt) {
+        acc_add(board, c, p, __builtin_ctzll(pt));
+        pt &= pt - 1;
+      }
+    }
+  }
+}
+
+inline int eval_acc(const Board &board) {
+  const float *acc = board.acc[board.whoseTurn];
+  float out = output_bias;
+  for (int i = 0; i < HIDDEN; i++)
+    out += std::clamp(acc[i], 0.0f, 1.0f) * output_weights[i];
   return out * 195;
 }

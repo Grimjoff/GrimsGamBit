@@ -92,7 +92,7 @@ int quiesce(Board &board, int alpha, int beta) {
           board, __builtin_ctzll(board.pieces[opposite(us)][KING]), us)) {
     return 100000;
   }
-  int best = eval_net(board);
+  int best = eval_acc(board);
   if (best >= beta) {
     return best;
   }

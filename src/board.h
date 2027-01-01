@@ -4,6 +4,7 @@
 #include <string_view>
 
 using Bitboard = uint64_t;
+const int HIDDEN = 128;
 enum Color { BLACK, WHITE };
 inline Color opposite(Color c) { return c == WHITE ? BLACK : WHITE; }
 enum Piece { KNIGHT, ROOK, BISHOP, KING, QUEEN, PAWN };
@@ -23,6 +24,7 @@ struct Board {
       0x9100000000000091ULL; // All squares relevant for castling (Start squares
                              // for rooks and kings)
   int ep_sq = 64;
+  float acc[2][HIDDEN]{};
 };
 
 void setup(Board &board, std::string_view fen);
