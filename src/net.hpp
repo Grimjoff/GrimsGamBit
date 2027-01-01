@@ -4,6 +4,14 @@
 #include <cmath>
 #include <fstream>
 
+#ifndef NET_FILE
+#define NET_FILE "../nets/gen4.bin"
+#endif
+
+inline const unsigned char net_data[] = {
+#embed NET_FILE
+};
+
 inline float hidden_weights[768][HIDDEN];
 inline float hidden_bias[HIDDEN];
 inline float output_weights[HIDDEN];
@@ -13,12 +21,16 @@ inline int16_t hidden_weights_q[768][HIDDEN];
 inline int16_t hidden_bias_q[HIDDEN];
 inline int16_t output_weights_q[HIDDEN];
 
-inline bool load_net(const char *path) {
-  std::ifstream file(path, std::ios::binary);
-  file.read((char *)hidden_weights, sizeof(hidden_weights));
-  file.read((char *)hidden_bias, sizeof(hidden_bias));
-  file.read((char *)output_weights, sizeof(output_weights));
-  file.read((char *)&output_bias, sizeof(output_bias));
+inline bool load_net() {
+  const unsigned char *p = net_data;
+  auto take = [&](void *target, size_t size) {
+    std::memcpy(target, p, size);
+    p += size;
+  };
+  take(hidden_weights, sizeof(hidden_weights));
+  take(hidden_bias, sizeof(hidden_bias));
+  take(output_weights, sizeof(output_weights));
+  take(&output_bias, sizeof(output_bias));
 
   for (int k = 0; k < 768; k++)
     for (int i = 0; i < HIDDEN; i++)
@@ -27,7 +39,7 @@ inline bool load_net(const char *path) {
     hidden_bias_q[i] = std::round(hidden_bias[i] * 255);
     output_weights_q[i] = std::round(output_weights[i] * 4096);
   }
-  return bool(file);
+  return true;
 }
 
 inline int eval_net(const Board &board) {

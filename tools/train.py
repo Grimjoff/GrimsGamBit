@@ -6,7 +6,7 @@ record = np.dtype([
     ("occupied", "<u8"), ("pieces", "<u1", 16), ("score", "<i2"), ("result", "u1"),("turn", "u1"),("unused", "u1",4)
 ])
 
-parts = [np.fromfile(f"selfplay/gen{g}.bin", dtype=record) for g in (3, 2, 1)]
+parts = [np.fromfile(f"selfplay/gen{g}.bin", dtype=record) for g in (4, 3, 2, 1)]
 train = np.concatenate([p[:int(len(p) * 0.95)] for p in parts])
 test = parts[0][int(len(parts[0]) * 0.95):] 
 
