@@ -1,5 +1,6 @@
 #include "board.h"
 #include "movegen.h"
+#include "net.hpp"
 #include "search.h"
 #include <random>
 #include <sstream>
@@ -107,6 +108,9 @@ void uci_loop() {
       std::cout << "readyok" << std::endl;
     } else if (cmd == "position") {
       set_position(board, ss);
+    } else if (cmd == "eval") {
+      std::cout << "old " << eval(board) << " net " << eval_net(board)
+                << std::endl;
     } else if (cmd == "go") {
       while (ss >> word) {
         if (word == "wtime")

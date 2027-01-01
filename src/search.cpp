@@ -1,6 +1,7 @@
 #include "search.h"
 #include "attacks.hpp"
 #include "board.h"
+#include "net.hpp"
 const int TT_SIZE = 1 << 20;
 std::vector<TTEntry> table(TT_SIZE);
 
@@ -87,11 +88,11 @@ int quiesce(Board &board, int alpha, int beta) {
 
   Color us = board.whoseTurn;
 
-  int best = eval(board);
   if (is_square_attacked(
           board, __builtin_ctzll(board.pieces[opposite(us)][KING]), us)) {
     return 100000;
   }
+  int best = eval_net(board);
   if (best >= beta) {
     return best;
   }
