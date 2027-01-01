@@ -1,6 +1,7 @@
 #pragma once
 #include "board.h"
 #include <algorithm>
+#include <cmath>
 #include <fstream>
 
 inline float hidden_weights[768][HIDDEN];
@@ -8,12 +9,24 @@ inline float hidden_bias[HIDDEN];
 inline float output_weights[HIDDEN];
 inline float output_bias;
 
+inline int16_t hidden_weights_q[768][HIDDEN];
+inline int16_t hidden_bias_q[HIDDEN];
+inline int16_t output_weights_q[HIDDEN];
+
 inline bool load_net(const char *path) {
   std::ifstream file(path, std::ios::binary);
   file.read((char *)hidden_weights, sizeof(hidden_weights));
   file.read((char *)hidden_bias, sizeof(hidden_bias));
   file.read((char *)output_weights, sizeof(output_weights));
   file.read((char *)&output_bias, sizeof(output_bias));
+
+  for (int k = 0; k < 768; k++)
+    for (int i = 0; i < HIDDEN; i++)
+      hidden_weights_q[k][i] = std::round(hidden_weights[k][i] * 255);
+  for (int i = 0; i < HIDDEN; i++) {
+    hidden_bias_q[i] = std::round(hidden_bias[i] * 255);
+    output_weights_q[i] = std::round(output_weights[i] * 4096);
+  }
   return bool(file);
 }
 
@@ -50,7 +63,7 @@ inline void acc_add(Board &board, int color, int piece, int sq) {
     int s = v == BLACK ? sq ^ 56 : sq;
     int input = 384 * (color != v) + 64 * piece + s;
     for (int i = 0; i < HIDDEN; i++)
-      board.acc[v][i] += hidden_weights[input][i];
+      board.acc[v][i] += hidden_weights_q[input][i];
   }
 }
 
@@ -59,13 +72,13 @@ inline void acc_remove(Board &board, int color, int piece, int sq) {
     int s = v == BLACK ? sq ^ 56 : sq;
     int input = 384 * (color != v) + 64 * piece + s;
     for (int i = 0; i < HIDDEN; i++)
-      board.acc[v][i] -= hidden_weights[input][i];
+      board.acc[v][i] -= hidden_weights_q[input][i];
   }
 }
 
 inline void acc_fill(Board &board) {
   for (int v = 0; v < 2; v++)
-    std::copy(hidden_bias, hidden_bias + HIDDEN, board.acc[v]);
+    std::copy(hidden_bias_q, hidden_bias_q + HIDDEN, board.acc[v]);
 
   for (int c = 0; c < 2; c++) {
     for (int p = 0; p < 6; p++) {
@@ -79,9 +92,9 @@ inline void acc_fill(Board &board) {
 }
 
 inline int eval_acc(const Board &board) {
-  const float *acc = board.acc[board.whoseTurn];
-  float out = output_bias;
+  const int16_t *acc = board.acc[board.whoseTurn];
+  int sum = 0;
   for (int i = 0; i < HIDDEN; i++)
-    out += std::clamp(acc[i], 0.0f, 1.0f) * output_weights[i];
-  return out * 195;
+    sum += std::clamp<int16_t>(acc[i], 0, 255) * output_weights_q[i];
+  return (sum / (255.0f * 4096) + output_bias) * 195;
 }

@@ -24,7 +24,7 @@ struct Board {
       0x9100000000000091ULL; // All squares relevant for castling (Start squares
                              // for rooks and kings)
   int ep_sq = 64;
-  float acc[2][HIDDEN]{};
+  int16_t acc[2][HIDDEN]{};
 };
 
 void setup(Board &board, std::string_view fen);
