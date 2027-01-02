@@ -162,8 +162,15 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
 
   bool in_check = is_square_attacked(
       board, __builtin_ctzll(board.pieces[us][KING]), opposite(us));
+
   bool has_piece = board.pieces[us][KNIGHT] | board.pieces[us][BISHOP] |
                    board.pieces[us][ROOK] | board.pieces[us][QUEEN];
+
+  if (!in_check && depth <= 6 && std::abs(beta) < 90000) {
+    int static_eval = eval_acc(board);
+    if (static_eval - 100 * depth >= beta)
+      return static_eval;
+  }
   int score;
   if (can_null && !in_check && has_piece && depth >= 3 && beta < 90000) {
     Board temp_board = board;
