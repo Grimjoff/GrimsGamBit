@@ -2,13 +2,13 @@
 #include "board.h"
 #include <algorithm>
 #include <cmath>
-#include <fstream>
+#include <cstring>
 
 #ifndef NET_FILE
 #define NET_FILE "../nets/gen4.bin"
 #endif
 
-inline const unsigned char net_data[] = {
+inline const char net_data[] = {
 #embed NET_FILE
 };
 
@@ -22,7 +22,7 @@ inline int16_t hidden_bias_q[HIDDEN];
 inline int16_t output_weights_q[HIDDEN];
 
 inline bool load_net() {
-  const unsigned char *p = net_data;
+  const char *p = net_data;
   auto take = [&](void *target, size_t size) {
     std::memcpy(target, p, size);
     p += size;
