@@ -1,7 +1,9 @@
 #include "search.h"
 #include "attacks.hpp"
 #include "board.h"
+#include "movegen.h"
 #include "net.hpp"
+#include <cmath>
 const int TT_SIZE = 1 << 20;
 std::vector<TTEntry> table(TT_SIZE);
 
@@ -47,7 +49,12 @@ void order_moves(Board &board, MoveList &list, int moveCount) {
     Move &move = list.moves[i];
     for (int p = 0; p < 6; p++) {
       if ((board.pieces[them][p] >> move.to) & 1) {
-        move.score = 1000000 + 10 * VALUE[p] - VALUE[move.piece];
+        if (VALUE[move.piece] > VALUE[p] + 50 &&
+            is_square_attacked(board, move.to, them)) {
+          move.score = 750000 + 10 * VALUE[p] - VALUE[move.piece];
+        } else {
+          move.score = 1000000 + 10 * VALUE[p] - VALUE[move.piece];
+        }
       }
     }
     if (move.score == 0) {
