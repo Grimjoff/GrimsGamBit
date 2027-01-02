@@ -211,7 +211,9 @@ int search(Board &board, int depth, int alpha, int beta, int moveCount,
     }
     legal_moves++;
     if (depth >= 3 && legal_moves > 4 && m.score < 800000 && !in_check) {
-      score = -search(temp_board, depth - 2, -alpha - 1, -alpha, moveCount + 1);
+      int r = 1 + std::log(depth) * std::log(legal_moves) / 2.25;
+      score = -search(temp_board, std::max(1, depth - 1 - r), -alpha - 1,
+                      -alpha, moveCount + 1);
       if (score > alpha) {
         score = -search(temp_board, depth - 1, -beta, -alpha, moveCount + 1);
       }
